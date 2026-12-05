@@ -9,6 +9,8 @@ import Environment from "./scenes/Environment";
 import Focus from "./pages/Focus";
 import { useTimerEngine } from "./hooks/useTimerEngine";
 import "./App.css";
+import { useAudioEngine } from "./hooks/useAudioEngine";
+
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -21,6 +23,7 @@ function PlaceholderPage({ title }: { title: string }) {
 
 export default function App() {
   useTimerEngine();
+  useAudioEngine();
   return (
     <HashRouter>
       <div className="app">

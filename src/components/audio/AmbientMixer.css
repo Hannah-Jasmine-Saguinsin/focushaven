@@ -1,0 +1,391 @@
+/* Floating soundscape trigger */
+
+.audio-toggle {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 100;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+
+  padding: 8px 13px;
+
+  color: #624832;
+  background: #f8e3a5;
+
+  border: 1px solid #e9c98b;
+  border-radius: 30px;
+
+  box-shadow:
+    0 3px 6px #62483212,
+    inset 0 2px 2px #ffffff55;
+
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.audio-toggle:hover {
+  background: #f5d994;
+  transform: translateY(-2px);
+}
+
+.audio-toggle:active {
+  transform: translateY(1px);
+}
+
+.audio-toggle.active {
+  background: #f2d18c;
+  border-color: #d8b475;
+}
+
+/* Frosted glass window */
+
+.floating-audio {
+  position: fixed;
+  right: 24px;
+  bottom: 76px;
+  z-index: 101;
+
+  box-sizing: border-box;
+  width: min(370px, calc(100vw - 32px));
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 249, 232, 0.85),
+    rgba(241, 222, 184, 0.65)
+  );
+
+  backdrop-filter: blur(20px) saturate(120%);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 24px;
+
+  box-shadow:
+    0 20px 45px rgba(83, 60, 34, 0.15),
+    0 4px 12px rgba(83, 60, 34, 0.06),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(160, 124, 76, 0.12);
+
+  animation: audioAppear 0.25s ease-out;
+}
+
+@keyframes audioAppear {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Close button */
+
+.audio-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+
+  width: 28px;
+  height: 28px;
+
+  display: grid;
+  place-items: center;
+
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+
+  font-size: 24px;
+  line-height: 1;
+  color: #92785d;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.audio-close:hover {
+  background: rgba(160, 124, 76, 0.12);
+  color: #624832;
+}
+
+/* Mixer layout */
+
+.ambient-mixer {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 20px;
+
+  color: #624832;
+}
+
+.ambient-mixer h2 {
+  margin: 0;
+  padding-right: 28px;
+
+  font-size: 22px;
+  letter-spacing: -0.8px;
+  font-weight: 600;
+}
+
+.ambient-mixer p {
+  margin: 4px 0 14px;
+  font-size: 12px;
+  color: #947b62;
+}
+
+/* Compact sound controls */
+
+.sound-control {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 10px;
+
+  margin: 11px 0;
+
+  font-size: 12px;
+}
+
+.sound-control span:last-child {
+  text-align: right;
+  font-size: 11px;
+  color: #947b62;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom pastel sliders */
+
+.sound-control input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+
+  width: 100%;
+  min-width: 0;
+  height: 5px;
+  margin: 0;
+
+  background: rgba(163, 128, 79, 0.22);
+  border: none;
+  border-radius: 10px;
+
+  cursor: pointer;
+  outline: none;
+}
+
+.sound-control input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+
+  width: 13px;
+  height: 13px;
+
+  border-radius: 50%;
+  border: 1px solid #c6a16a;
+
+  background: linear-gradient(
+    145deg,
+    #ffe7ac,
+    #d1aa6d
+  );
+
+  box-shadow: 0 2px 4px #62483220;
+}
+
+.sound-control input[type="range"]::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+
+  border-radius: 50%;
+  border: 1px solid #c6a16a;
+  background: #e5c184;
+}
+
+/* Buttons matching timer modes */
+
+.ambient-mixer button {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+
+  padding: 8px 12px;
+
+  color: #80664d;
+  background: transparent;
+
+  border: 1px solid transparent;
+  border-radius: 24px;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ambient-mixer button:hover,
+.ambient-mixer button.active {
+  background: #f8e3a5;
+  border-color: #dfbd7f;
+  color: #624832;
+
+  box-shadow: 0 3px 8px #62483210;
+}
+
+/* Presets */
+
+.sound-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+
+  margin-top: 12px;
+  padding-top: 10px;
+
+  border-top: 1px solid #b89a7025;
+}
+
+/* Keyboard accessibility */
+
+.audio-toggle:focus-visible,
+.audio-close:focus-visible,
+.ambient-mixer button:focus-visible,
+.sound-control input:focus-visible {
+  outline: 2px solid #b58b50;
+  outline-offset: 3px;
+}
+
+/* Smaller screens */
+
+@media (max-width: 600px) {
+  .audio-toggle {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .floating-audio {
+    right: 16px;
+    bottom: 64px;
+  }
+
+  .ambient-mixer {
+    padding: 16px;
+  }
+}
+
+/* Short screens: preserve access to controls */
+
+@media (max-height: 480px) {
+  .floating-audio {
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #c6a16a transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-audio {
+    animation: none;
+  }
+}
+.audio-eyebrow {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  color: #a38a65;
+  margin-bottom: 8px;
+}
+
+.ambient-mixer h2 {
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -1px;
+}
+
+.sound-control {
+  grid-template-columns: 112px minmax(0, 1fr) 32px;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.sound-name {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sound-name strong {
+  font-size: 12px;
+  font-weight: 500;
+  color: #624832;
+}
+
+.sound-name small {
+  font-size: 9px;
+  color: #947b62;
+}
+
+.sound-presets {
+  gap: 2px;
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+.sound-presets button {
+  font-size: 11px;
+  padding: 7px 9px;
+}
+.audio-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 10px 0;
+  margin-bottom: 8px;
+
+  border-top: 1px solid #b89a7025;
+  border-bottom: 1px solid #b89a7025;
+}
+
+.audio-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  font-size: 10px;
+  color: #947b62;
+}
+
+.status-light {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #baa78a;
+
+  transition: all 200ms ease;
+}
+
+.status-light.online {
+  background: #91a078;
+  box-shadow: 0 0 7px #91a07880;
+}
+
+.ambient-mixer .audio-power {
+  background: #f8e3a5;
+  border: 1px solid #e9c98b;
+  color: #624832;
+
+  box-shadow:
+    0 3px 6px #62483212,
+    inset 0 2px 2px #ffffff55;
+}
