@@ -1,3 +1,4 @@
+
 import {
   HashRouter,
   Routes,
@@ -7,10 +8,12 @@ import {
 import Navigation from "./components/navigation/Navigation";
 import Environment from "./scenes/Environment";
 import Focus from "./pages/Focus";
+import Notes from "./pages/Notes";
+
 import { useTimerEngine } from "./hooks/useTimerEngine";
-import "./App.css";
 import { useAudioEngine } from "./hooks/useAudioEngine";
 
+import "./App.css";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -24,6 +27,7 @@ function PlaceholderPage({ title }: { title: string }) {
 export default function App() {
   useTimerEngine();
   useAudioEngine();
+
   return (
     <HashRouter>
       <div className="app">
@@ -36,10 +40,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Focus />} />
 
-              <Route
-                path="/notes"
-                element={<PlaceholderPage title="Notes" />}
-              />
+              <Route path="/notes" element={<Notes />} />
 
               <Route
                 path="/tasks"
