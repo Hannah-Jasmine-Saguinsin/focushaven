@@ -1,4 +1,7 @@
 import { RoundedBox } from "@react-three/drei";
+import type { Ref } from "react";
+import type { Group } from "three";
+import { RoomHotspot } from "../components/room/RoomHotspot";
 
 import Desk from "./furniture/Desk";
 import Chair from "./furniture/Chair";
@@ -9,7 +12,7 @@ import Window from "./furniture/Window";
 
 import { useStudioStore } from "../stores/useStudioStore";
 
-export default function Room() {
+export default function Room({ roomRef, plantPulse }: { roomRef: Ref<Group>; plantPulse: number }) {
   const wallColor = useStudioStore(
     (state) => state.room.wall
   );
@@ -17,9 +20,10 @@ export default function Room() {
   const floorColor = useStudioStore(
     (state) => state.room.floor
   );
+  const showLamp = useStudioStore((state) => state.room.decor.lamp);
 
   return (
-    <group>
+    <group ref={roomRef}>
       {/* Rounded miniature room platform */}
       <RoundedBox
         args={[5.2, 0.3, 4.6]}
@@ -69,9 +73,9 @@ export default function Room() {
       <Desk />
       <Chair />
       <Computer />
-      <Bookshelf />
-      <Lamp />
-      <Window />
+      <RoomHotspot id="shelf"><Bookshelf plantPulse={plantPulse} /></RoomHotspot>
+      {showLamp && <RoomHotspot id="lamp"><Lamp /></RoomHotspot>}
+      <RoomHotspot id="window"><Window /></RoomHotspot>
 
       {/* Minimal wall decoration */}
       <RoundedBox

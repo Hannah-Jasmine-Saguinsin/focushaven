@@ -1,7 +1,6 @@
 .clock-pill,
 .clock-tabs button,
-.clock-close,
-.clock-toolbar button {
+.clock-close {
   font: inherit;
   color: #624832;
   background: rgba(255, 242, 205, .55);
@@ -12,8 +11,7 @@
 }
 
 .clock-tabs button[aria-pressed="true"],
-.clock-pill:hover,
-.clock-toolbar button:not(:disabled):hover {
+.clock-pill:hover {
   background: #f8e3a5;
   box-shadow: 0 3px 9px #94734718;
 }
@@ -117,8 +115,7 @@
 }
 
 .clock-customizer button:focus-visible,
-.clock-customizer input:focus-visible,
-.clock-toolbar button:focus-visible {
+.clock-customizer input:focus-visible {
   outline: 2px solid #80694d;
   outline-offset: 3px;
 }

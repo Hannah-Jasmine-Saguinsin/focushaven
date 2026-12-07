@@ -1,9 +1,11 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { Link } from "react-router-dom";
 
 import TimerScene, { type TimerView } from "../../scenes/TimerScene";
 import { formatClock } from "../../scenes/timer/ClockDisplay";
+import { toggleClockTimer } from "../../scenes/timer/Clock";
 import ClockCustomizer from "./ClockCustomizer";
+import { CameraToolbar } from "../CameraToolbar";
 import TaskProgress from "../tasks/TaskProgress";
 import { useTasksStore } from "../../stores/tasksStore";
 
@@ -13,6 +15,9 @@ import {
 } from "../../stores/timerStore";
 
 import "./PomodoroTimer.css";
+
+const sessionBloomCount = 4;
+const bloomAsset = `${import.meta.env.BASE_URL}branding/bloom.webp`;
 
 const modes: {
   label: string;
@@ -26,8 +31,10 @@ const modes: {
 export default function PomodoroTimer() {
   const [showSettings, setShowSettings] =
     useState(false);
+  const [animatedSessionId, setAnimatedSessionId] = useState<string>();
   const view = useRef<TimerView>(null);
   const customizeButton = useRef<HTMLButtonElement>(null);
+  const gesture = useRef({ pointers: new Set<number>(), x: 0, y: 0, blocked: false, lastWheel: -Infinity });
   const closeSettings = useCallback(() => {
     setShowSettings(false);
     customizeButton.current?.focus();
@@ -36,14 +43,10 @@ export default function PomodoroTimer() {
   const {
     mode,
     durations,
-    running,
     remaining,
     sessions,
     setMode,
     setDuration,
-    start,
-    pause,
-    reset,
   } = useTimerStore();
 
   const activeTask = useTasksStore((state) =>
@@ -55,13 +58,42 @@ export default function PomodoroTimer() {
 
   const today = new Date().toDateString();
 
-  const completedToday = sessions.filter(
+  const focusSessionsToday = sessions.filter(
     (session) =>
       session.mode === "focus" &&
       new Date(
         session.completedAt
       ).toDateString() === today
-  ).length;
+  );
+  const completedToday = focusSessionsToday.length;
+  const lastSessionToday = focusSessionsToday.at(-1)?.id;
+
+  useEffect(() => useTimerStore.subscribe(({ sessions }, previous) => {
+    if (!previous.running || sessions.length <= previous.sessions.length) return;
+    const completed = sessions.at(-1);
+    if (completed?.mode === "focus") setAnimatedSessionId(completed.id);
+  }), []);
+
+  function pointerDown(event: PointerEvent<HTMLDivElement>) {
+    const state = gesture.current;
+    state.blocked = state.pointers.size > 0;
+    if (!state.blocked) {
+      state.x = event.clientX;
+      state.y = event.clientY;
+    }
+    state.pointers.add(event.pointerId);
+  }
+
+  function pointerMove(event: PointerEvent<HTMLDivElement>) {
+    const state = gesture.current;
+    if (state.pointers.has(event.pointerId) && Math.hypot(event.clientX - state.x, event.clientY - state.y) > 5) {
+      state.blocked = true;
+    }
+  }
+
+  function pointerEnd(event: PointerEvent<HTMLDivElement>) {
+    gesture.current.pointers.delete(event.pointerId);
+  }
 
   return (
     <section
@@ -70,7 +102,6 @@ export default function PomodoroTimer() {
     >
       <div className="timer-heading">
         <h1>Time to focus.</h1>
-        <p>One session at a time.</p>
       </div>
 
       {/* Timer modes */}
@@ -94,28 +125,55 @@ export default function PomodoroTimer() {
 
       {/* Actual 3D clock */}
 
-      <div className="clock-viewport">
-        <TimerScene viewRef={view} />
+      <div
+        className="clock-viewport"
+        tabIndex={0}
+        role="group"
+        aria-label="3D clock controls"
+        aria-describedby="clock-keyboard-help"
+        aria-keyshortcuts="Enter Space R"
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return;
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            if (!event.repeat) toggleClockTimer();
+          } else if (event.key.toLowerCase() === "r") {
+            event.preventDefault();
+            if (!event.repeat) useTimerStore.getState().reset();
+          }
+        }}
+        onPointerDownCapture={pointerDown}
+        onPointerMoveCapture={pointerMove}
+        onPointerUpCapture={pointerEnd}
+        onLostPointerCapture={pointerEnd}
+        onPointerCancelCapture={(event) => {
+          pointerEnd(event);
+          gesture.current.blocked = true;
+        }}
+        onWheelCapture={() => {
+          gesture.current.lastWheel = performance.now();
+          if (gesture.current.pointers.size > 0) gesture.current.blocked = true;
+        }}
+      >
+        <TimerScene
+          viewRef={view}
+          canActivate={() => {
+            const state = gesture.current;
+            return !state.blocked && state.pointers.size === 0 && performance.now() - state.lastWheel > 140;
+          }}
+        />
       </div>
+      <span className="clock-time-accessible" id="clock-keyboard-help">
+        Press Enter or Space to start, pause, or resume. Press R to reset the timer.
+      </span>
       <span className="clock-time-accessible" role="timer" aria-label="Time remaining">
         {formatClock(remaining)}
       </span>
 
-      {/* Accessible controls */}
-
       <div className="clock-toolbar">
         <button
-          onClick={running ? pause : start}
-          disabled={remaining === 0}
-        >
-          {running ? "Pause" : "Start"}
-        </button>
-
-        <button onClick={reset}>
-          Reset
-        </button>
-
-        <button
+          type="button"
+          className="mode-button selected clock-customize"
           ref={customizeButton}
           aria-expanded={showSettings}
           aria-controls={showSettings ? "clock-customizer" : undefined}
@@ -123,9 +181,41 @@ export default function PomodoroTimer() {
         >
           Customize
         </button>
-        <button type="button" aria-label="Zoom out" onClick={() => view.current?.zoomOut()}>−</button>
-        <button type="button" aria-label="Zoom in" onClick={() => view.current?.zoomIn()}>+</button>
-        <button type="button" onClick={() => view.current?.reset()}>Reset view</button>
+        <CameraToolbar
+          label="Clock camera"
+          onCamera={(action) => {
+            if (action === "out") view.current?.zoomOut();
+            else if (action === "in") view.current?.zoomIn();
+            else view.current?.reset();
+          }}
+        />
+      </div>
+
+      <div className="session-progress">
+        <div className="session-blooms" aria-hidden="true">
+          {Array.from({ length: sessionBloomCount }, (_, index) => {
+            const completed = index < completedToday;
+            const animate = animatedSessionId && animatedSessionId === lastSessionToday &&
+              index === Math.min(completedToday, sessionBloomCount) - 1;
+            return (
+              <span key={index} className="session-bloom">
+                {completed ? (
+                  <span
+                    key={animate ? animatedSessionId : undefined}
+                    className={animate ? "session-bloom-image is-blooming" : "session-bloom-image"}
+                  >
+                    <img src={bloomAsset} alt="" />
+                  </span>
+                ) : (
+                  <span className="session-bloom-outline"><i /><i /><i /><i /></span>
+                )}
+              </span>
+            );
+          })}
+        </div>
+        <p className="session-progress-text" role="status">
+          <strong>{completedToday}</strong> focus {completedToday === 1 ? "session" : "sessions"} today
+        </p>
       </div>
 
       {activeTask && (
@@ -169,31 +259,6 @@ export default function PomodoroTimer() {
         />
       )}
 
-      {/* Session progress */}
-
-      <div className="session-progress">
-        <div className="session-blooms">
-          {Array.from({ length: 4 }, (_, index) => (
-            <img
-              key={index}
-              src={
-                `${import.meta.env.BASE_URL}` +
-                "branding/bloom.webp"
-              }
-              alt=""
-              className={
-                index < completedToday
-                  ? "session-bloom completed"
-                  : "session-bloom"
-              }
-            />
-          ))}
-        </div>
-
-        <p>
-          {completedToday} focus sessions today
-        </p>
-      </div>
     </section>
   );
 }

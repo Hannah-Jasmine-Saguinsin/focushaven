@@ -1,81 +1,52 @@
-import { useLayoutEffect } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
-import {
-  OrbitControls,
-  ContactShadows,
-} from "@react-three/drei";
-import { OrthographicCamera } from "three";
-
+import { useRef } from "react";
+import { Canvas, events } from "@react-three/fiber";
+import { ContactShadows } from "@react-three/drei";
+import type { Group } from "three";
+import { RoomCameraControls, type CameraCommand } from "../components/room/RoomCameraControls";
+import { RoomInteractions } from "../components/room/RoomHotspot";
+import type { RoomAction } from "../components/room/roomActions";
 import Room from "./Room";
 import Lighting from "./Lighting";
 
-function AdaptiveCamera() {
-  const { camera, size, invalidate } = useThree();
+const roomCamera = { position: [8, 6.5, 8] as [number, number, number], near: 0.1, far: 100 };
 
-  useLayoutEffect(() => {
-    if (camera instanceof OrthographicCamera) {
-      camera.zoom = Math.min(
-        size.width / 8.8,
-        size.height / 8.8
-      );
+export default function RoomScene({ cameraCommand, plantPulse, onCameraChange, ...interaction }: {
+  cameraCommand: CameraCommand | null;
+  plantPulse: number;
+  available: RoomAction[];
+  onAction: (action: RoomAction) => void;
+  onHover: (action: RoomAction | null) => void;
+  canClick: () => boolean;
+  onCameraChange: () => void;
+}) {
+  const room = useRef<Group>(null);
 
-      camera.updateProjectionMatrix();
-      invalidate();
-    }
-  }, [camera, size.width, size.height, invalidate]);
-
-  return null;
-}
-
-function RoomControls() {
-  const { size } = useThree();
-
-  const safeZoom = Math.min(
-    size.width / 8.8,
-    size.height / 8.8
-  );
-
-  return (
-    <OrbitControls
-      makeDefault
-      target={[0, 1.6, 0]}
-      enableRotate
-      enableZoom
-      enableDamping
-      enablePan={false}
-      dampingFactor={0.08}
-      rotateSpeed={0.6}
-      zoomSpeed={0.5}
-      minZoom={safeZoom * 0.65}
-      maxZoom={safeZoom}
-      minPolarAngle={0.2}
-      maxPolarAngle={Math.PI / 2}
-    />
-  );
-}
-
-export default function RoomScene() {
   return (
     <Canvas
       shadows
       orthographic
       dpr={[1, 1.5]}
       frameloop="demand"
-      camera={{
-        position: [8, 6.5, 8],
-        near: 0.1,
-        far: 100,
-      }}
+      camera={roomCamera}
       gl={{
         antialias: true,
         alpha: true,
       }}
+      events={(state) => ({
+        ...events(state),
+        filter: (hits, { raycaster }) => {
+          if (!hits.length || !room.current) return hits;
+          // Fiber only raycasts registered event objects. Include walls and other occluders.
+          const [surface] = raycaster.intersectObject(room.current, true);
+          return surface ? hits.filter((hit) => hit.distance <= surface.distance + 0.001) : hits;
+        },
+      })}
     >
-      <AdaptiveCamera />
-
       <Lighting studio />
 
-      <Room />
+      <RoomInteractions.Provider value={interaction}>
+        <Room roomRef={room} plantPulse={plantPulse} />
+      </RoomInteractions.Provider>
 
       <ContactShadows
         position={[0, -0.32, 0]}
@@ -88,7 +59,7 @@ export default function RoomScene() {
         color="#826345"
       />
 
-      <RoomControls />
+      <RoomCameraControls room={room} command={cameraCommand} onChange={onCameraChange} />
     </Canvas>
   );
 }

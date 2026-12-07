@@ -13,9 +13,16 @@ const modeLabels = {
   longBreak: "LONG BREAK",
 };
 
-export default function Clock({ readOnly = false, modelRef }: {
+export function toggleClockTimer() {
+  const { running, start, pause } = useTimerStore.getState();
+  if (running) pause();
+  else start();
+}
+
+export default function Clock({ readOnly = false, modelRef, canActivate }: {
   readOnly?: boolean;
   modelRef?: Ref<Group>;
+  canActivate?: () => boolean;
 }) {
   const appearance = useStudioStore((state) => state.clock);
   const remaining = useTimerStore(
@@ -30,12 +37,8 @@ export default function Clock({ readOnly = false, modelRef }: {
     (state) => state.mode
   );
 
-  const start = useTimerStore(
-    (state) => state.start
-  );
-
-  const pause = useTimerStore(
-    (state) => state.pause
+  const hasPausedSession = useTimerStore((state) =>
+    state.remaining > 0 && state.sessionSnapshot !== null
   );
 
   const reset = useTimerStore(
@@ -114,10 +117,11 @@ export default function Clock({ readOnly = false, modelRef }: {
       {/* Physical controls */}
 
       <ClockButton
-        label={running ? "PAUSE" : "START"}
+        label={running ? "PAUSE" : hasPausedSession ? "RESUME" : "START"}
         position={[-0.65, -0.65, 0.65]}
         color={appearance.buttons}
-        onClick={readOnly ? undefined : running ? pause : start}
+        onClick={readOnly || remaining === 0 ? undefined : toggleClockTimer}
+        canActivate={canActivate}
       />
 
       <ClockButton
@@ -125,6 +129,7 @@ export default function Clock({ readOnly = false, modelRef }: {
         position={[0.65, -0.65, 0.65]}
         color={appearance.buttons === DEFAULT_CLOCK.buttons ? "#e9d4b5" : appearance.buttons}
         onClick={readOnly ? undefined : reset}
+        canActivate={canActivate}
       />
 
       {/* Small brand marking */}

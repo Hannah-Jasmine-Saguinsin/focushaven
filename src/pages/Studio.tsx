@@ -1,5 +1,5 @@
 import { useState } from "react";
-import RoomScene from "../scenes/RoomScene";
+import InteractiveRoom from "../components/room/InteractiveRoom";
 import TimerScene from "../scenes/TimerScene";
 import { ClockAppearanceControls } from "../components/timer/ClockCustomizer";
 import {
@@ -77,11 +77,15 @@ export default function Studio() {
           <div className="studio-stage-label">
             {clockSelected ? "CLOCK PREVIEW" : "LIVE WORKSPACE"} <span aria-hidden="true">●</span>
           </div>
-          <div className="studio-canvas">{clockSelected ? <TimerScene readOnly /> : <RoomScene />}</div>
-          <div className="studio-stage-caption">
-            <h2>{clockSelected ? "My focus clock" : "My workspace"}</h2>
-            <p>{clockSelected ? "Drag to rotate · Scroll or pinch to zoom" : "Drag to explore your space"}</p>
-          </div>
+          {clockSelected ? (
+            <>
+              <div className="studio-canvas"><TimerScene readOnly /></div>
+              <div className="studio-stage-caption">
+                <h2>My focus clock</h2>
+                <p>Drag to rotate · Scroll or pinch to zoom</p>
+              </div>
+            </>
+          ) : <InteractiveRoom />}
         </div>
 
         <aside className="studio-panel" aria-label="Workspace customization">

@@ -7,7 +7,7 @@
   flex-direction: column;
   align-items: center;
 
-  gap: 14px;
+  gap: 12px;
   color: #624832;
 }
 
@@ -19,12 +19,7 @@
   font-size: clamp(24px, 2.5vw, 36px);
   font-weight: 700;
   letter-spacing: -1.5px;
-}
-
-.timer-heading p {
-  margin-top: 6px;
-  font-size: 13px;
-  color: #947b62;
+  line-height: 1.12;
 }
 
 /* Mode selector */
@@ -70,6 +65,8 @@
 .clock-viewport {
   width: min(100%, clamp(230px, 53svh, 520px));
   aspect-ratio: 10 / 11;
+  /* Tighten the stack at the canvas perimeter while keeping the full viewport. */
+  margin-block: -11px;
   min-width: 0;
   position: relative;
   cursor: grab;
@@ -106,19 +103,35 @@
 .clock-toolbar {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
 }
 
-.clock-toolbar button {
+.clock-customize {
+  min-height: 32px;
   font-size: 12px;
-  padding: 7px 12px;
+  padding: 6px 12px;
+  transition: background var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
 }
 
-.clock-toolbar button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+.clock-customize.selected:hover {
+  background: #f5d994;
+}
+
+.clock-customize.selected:active {
+  background: #efd38e;
+  box-shadow: inset 0 2px 3px #6248321f;
+  transform: translateY(1px);
+}
+
+.clock-customize:focus-visible,
+.clock-viewport:focus-visible {
+  outline: 2px solid #80694d;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-customize { transition: none; }
 }
 
 .active-task-progress {
@@ -184,40 +197,89 @@
 /* Session blooms */
 
 .session-progress {
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
 }
 
 .session-blooms {
   display: flex;
+  flex: none;
   justify-content: center;
-  gap: 10px;
+  gap: 5px;
 }
 
 .session-bloom {
-  width: 23px;
-  height: 23px;
-  object-fit: contain;
-
-  opacity: 0.3;
-  filter: grayscale(0.7);
-
-  transition: all 300ms ease;
+  display: block;
+  width: clamp(14px, 2vw, 16px);
+  aspect-ratio: 1;
 }
 
-.session-bloom.completed {
-  opacity: 1;
-  filter: none;
+.session-bloom-image {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
-.session-progress p {
-  margin-top: 8px;
-  font-size: 11px;
-  color: #947b62;
+.session-bloom-image img {
+  position: absolute;
+  inset: -30%;
+  width: 160%;
+  height: 160%;
+  max-width: none;
+}
+
+.session-bloom-outline {
+  display: grid;
+  grid-template: repeat(2, 1fr) / repeat(2, 1fr);
+  gap: 1px;
+  width: 100%;
+  height: 100%;
+}
+
+.session-bloom-outline i {
+  border: 1px solid #785c42;
+  border-radius: 68% 68% 24% 68%;
+  background: #fff5dd40;
+}
+
+.session-bloom-outline i:nth-child(2) { transform: rotate(90deg); }
+.session-bloom-outline i:nth-child(3) { transform: rotate(-90deg); }
+.session-bloom-outline i:nth-child(4) { transform: rotate(180deg); }
+
+.session-bloom-image.is-blooming {
+  animation: session-bloom-in 420ms ease-out;
+}
+
+@keyframes session-bloom-in {
+  0% { opacity: .45; transform: scale(.84); }
+  60% { opacity: 1; transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.session-progress-text {
+  color: var(--color-text);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.session-progress-text strong {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-bloom-image.is-blooming { animation: none; }
 }
 
 @media (max-width: 768px) {
   .pomodoro {
-    padding-top: 24px;
+    padding-top: 12px;
   }
 
   .clock-viewport {
@@ -226,20 +288,8 @@
 }
 
 @media (min-width: 901px) {
-  .pomodoro {
-    gap: 10px;
-  }
-
   .timer-heading h1 {
     font-size: clamp(24px, 2.3vw, 34px);
-  }
-
-  .timer-heading p {
-    margin-top: 4px;
-  }
-
-  .session-progress {
-    margin-top: 4px;
   }
 }
 

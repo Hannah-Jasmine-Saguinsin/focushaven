@@ -6,6 +6,7 @@ interface ClockButtonProps {
   position: [number, number, number];
   color: string;
   onClick?: () => void;
+  canActivate?: () => boolean;
 }
 
 export default function ClockButton({
@@ -13,33 +14,41 @@ export default function ClockButton({
   position,
   color,
   onClick,
+  canActivate,
 }: ClockButtonProps) {
   const [pressed, setPressed] = useState(false);
   const [hovered, setHovered] = useState(false);
-  useCursor(hovered);
+  useCursor(Boolean(onClick) && hovered);
 
   return (
-    <group
-      position={position}
-      onPointerOver={onClick && ((event) => {
-        event.stopPropagation();
-        setHovered(true);
-      })}
-      onPointerOut={onClick && (() => {
-        setHovered(false);
-        setPressed(false);
-      })}
-      onPointerDown={onClick && ((event) => {
-        event.stopPropagation();
-        setPressed(true);
-      })}
-      onPointerUp={onClick && (() => setPressed(false))}
-      onClick={onClick && ((event) => {
-        event.stopPropagation();
-        onClick();
-      })}
-    >
-      <group position={[0, 0, pressed ? -0.05 : 0]}>
+    <group position={position}>
+      {onClick && (
+        <mesh
+          position={[0, 0, 0.09]}
+          onPointerOver={(event) => {
+            event.stopPropagation();
+            setHovered(true);
+          }}
+          onPointerOut={() => {
+            setHovered(false);
+            setPressed(false);
+          }}
+          onPointerDown={(event) => {
+            event.stopPropagation();
+            setPressed(true);
+          }}
+          onPointerUp={() => setPressed(false)}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (event.delta <= 5 && (canActivate?.() ?? true)) onClick();
+          }}
+        >
+          {/* A stationary, front-facing hit surface stays clickable while the button moves. */}
+          <planeGeometry args={[0.95, 0.36]} />
+          <meshBasicMaterial visible={false} />
+        </mesh>
+      )}
+      <group position={[0, 0, onClick && pressed ? -0.05 : 0]}>
         <RoundedBox
           args={[0.95, 0.36, 0.18]}
           radius={0.08}
@@ -50,7 +59,7 @@ export default function ClockButton({
             color={color}
             roughness={0.42}
             emissive={color}
-            emissiveIntensity={hovered ? 0.1 : 0}
+            emissiveIntensity={onClick && hovered ? 0.1 : 0}
           />
         </RoundedBox>
 

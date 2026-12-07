@@ -1,70 +1,74 @@
 import { RoundedBox } from "@react-three/drei";
+import { RoomHotspot } from "../../components/room/RoomHotspot";
 
 export default function Computer() {
   return (
     <group position={[0.1, 1.53, -1.5]}>
-      {/* Monitor body */}
-      <RoundedBox
-        args={[1.55, 0.95, 0.14]}
-        radius={0.06}
-        position={[0, 0.78, 0]}
-        castShadow
-      >
-        <meshStandardMaterial color="#615b51" />
-      </RoundedBox>
-
-      {/* Display */}
-      <RoundedBox
-        args={[1.42, 0.82, 0.025]}
-        radius={0.03}
-        position={[0, 0.78, 0.078]}
-      >
-        <meshStandardMaterial
-          color="#343b39"
-          emissive="#61736b"
-          emissiveIntensity={0.15}
-        />
-      </RoundedBox>
-
-      {/* Subtle code-like lines */}
-      {Array.from({ length: 7 }, (_, i) => (
-        <mesh
-          key={i}
-          position={[
-            -0.25 + (i % 3) * 0.05,
-            1.05 - i * 0.075,
-            0.095,
-          ]}
+      <RoomHotspot id="monitor">
+        {/* Monitor body */}
+        <RoundedBox
+          args={[1.55, 0.95, 0.14]}
+          radius={0.06}
+          position={[0, 0.78, 0]}
+          castShadow
         >
-          <planeGeometry
-            args={[0.35 + (i % 4) * 0.12, 0.018]}
-          />
-          <meshBasicMaterial
-            color={
-              ["#e6cc8c", "#a7bca1", "#c2c7bb"][i % 3]
-            }
-          />
-        </mesh>
-      ))}
+          <meshStandardMaterial color="#615b51" />
+        </RoundedBox>
 
-      {/* Monitor stand */}
-      <RoundedBox
-        args={[0.15, 0.4, 0.12]}
-        radius={0.04}
-        position={[0, 0.27, -0.02]}
-      >
-        <meshStandardMaterial color="#8c8170" />
-      </RoundedBox>
+        {/* Display */}
+        <RoundedBox
+          args={[1.42, 0.82, 0.025]}
+          radius={0.03}
+          position={[0, 0.78, 0.078]}
+        >
+          <meshStandardMaterial
+            color="#343b39"
+            emissive="#61736b"
+            emissiveIntensity={0.15}
+          />
+        </RoundedBox>
 
-      <RoundedBox
-        args={[0.55, 0.07, 0.35]}
-        radius={0.03}
-        position={[0, 0.035, 0]}
-      >
-        <meshStandardMaterial color="#8c8170" />
-      </RoundedBox>
+        {/* Subtle code-like lines */}
+        {Array.from({ length: 7 }, (_, i) => (
+          <mesh
+            key={i}
+            position={[
+              -0.25 + (i % 3) * 0.05,
+              1.05 - i * 0.075,
+              0.095,
+            ]}
+          >
+            <planeGeometry
+              args={[0.35 + (i % 4) * 0.12, 0.018]}
+            />
+            <meshBasicMaterial
+              color={
+                ["#e6cc8c", "#a7bca1", "#c2c7bb"][i % 3]
+              }
+            />
+          </mesh>
+        ))}
+
+        {/* Monitor stand */}
+        <RoundedBox
+          args={[0.15, 0.4, 0.12]}
+          radius={0.04}
+          position={[0, 0.27, -0.02]}
+        >
+          <meshStandardMaterial color="#8c8170" />
+        </RoundedBox>
+
+        <RoundedBox
+          args={[0.55, 0.07, 0.35]}
+          radius={0.03}
+          position={[0, 0.035, 0]}
+        >
+          <meshStandardMaterial color="#8c8170" />
+        </RoundedBox>
+      </RoomHotspot>
 
       {/* Keyboard */}
+
       <RoundedBox
         args={[0.9, 0.07, 0.32]}
         radius={0.03}

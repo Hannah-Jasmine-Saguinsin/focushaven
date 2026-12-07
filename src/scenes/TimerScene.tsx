@@ -107,9 +107,10 @@ function ClockOrbit({ viewRef, modelRef }: { viewRef?: Ref<TimerView>; modelRef:
   );
 }
 
-export default function TimerScene({ readOnly = false, viewRef }: {
+export default function TimerScene({ readOnly = false, viewRef, canActivate }: {
   readOnly?: boolean;
   viewRef?: Ref<TimerView>;
+  canActivate?: () => boolean;
 }) {
   const modelRef = useRef<Group>(null);
 
@@ -131,7 +132,7 @@ export default function TimerScene({ readOnly = false, viewRef }: {
     >
       <Lighting />
 
-      <Clock readOnly={readOnly} modelRef={modelRef} />
+      <Clock readOnly={readOnly} modelRef={modelRef} canActivate={canActivate} />
 
       <ContactShadows
         position={[0, -0.03, 0]}

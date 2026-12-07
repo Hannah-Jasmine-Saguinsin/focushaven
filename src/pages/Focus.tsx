@@ -1,10 +1,13 @@
 import { useState } from "react";
-import RoomScene from "../scenes/RoomScene";
+import { useNavigate } from "react-router-dom";
+import InteractiveRoom from "../components/room/InteractiveRoom";
+import { requestShortBreak, startOrResumeFocus } from "../components/room/roomActions";
 import PomodoroTimer from "../components/timer/PomodoroTimer";
 import AmbientMixer from "../components/audio/AmbientMixer";
 
 export default function Focus() {
   const [showAudio, setShowAudio] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <section className="focus-page">
@@ -13,14 +16,12 @@ export default function Focus() {
       </div>
 
       <div className="room-space">
-        <div className="room-canvas">
-          <RoomScene />
-        </div>
-
-        <div className="room-caption">
-          <h2>My workspace</h2>
-          <p>Drag to explore your space</p>
-        </div>
+        <InteractiveRoom focusActions={{
+          openNotes: () => { void navigate("/notes"); },
+          openTasks: () => { void navigate("/tasks"); },
+          startOrResumeFocus,
+          requestShortBreak,
+        }} />
       </div>
 
       <button

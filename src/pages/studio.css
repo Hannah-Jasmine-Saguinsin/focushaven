@@ -503,6 +503,10 @@
   inset: 0;
 }
 
+.studio-stage > .room-interactive-stage {
+  flex: 1;
+}
+
 @media (width > 900px) {
   .studio-page {
     overflow-y: auto;

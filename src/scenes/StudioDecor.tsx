@@ -1,8 +1,33 @@
+import { useEffect, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import type { Group } from "three";
+
 type Position = [number, number, number];
 
-export function StudioPlant({ position }: { position: Position }) {
+export function StudioPlant({ position, pulse }: { position: Position; pulse: number }) {
+  const plant = useRef<Group>(null);
+  const start = useRef<number | null>(null);
+  const previousPulse = useRef(pulse);
+  const invalidate = useThree((state) => state.invalidate);
+
+  useEffect(() => {
+    if (previousPulse.current === pulse) return;
+    previousPulse.current = pulse;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    start.current = performance.now();
+    invalidate();
+  }, [pulse, invalidate]);
+
+  useFrame(() => {
+    if (!plant.current || start.current === null) return;
+    const progress = Math.min((performance.now() - start.current) / 500, 1);
+    plant.current.rotation.z = progress === 1 ? 0 : 0.12 * Math.sin(progress * Math.PI * 4) * (1 - progress);
+    if (progress === 1) start.current = null;
+    else invalidate();
+  });
+
   return (
-    <group position={position}>
+    <group ref={plant} position={position}>
       <mesh position={[0, 0.12, 0]} castShadow>
         <cylinderGeometry args={[0.14, 0.10, 0.24, 24]} />
         <meshStandardMaterial color="#B99470" />

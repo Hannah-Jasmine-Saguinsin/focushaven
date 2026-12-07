@@ -1,28 +1,11 @@
-import { useState } from "react";
-import { useCursor } from "@react-three/drei";
 import { lightingProfiles, useStudioStore } from "../../stores/useStudioStore";
 
 export default function Lamp() {
-  const visible = useStudioStore((state) => state.room.decor.lamp);
   const lampOn = useStudioStore((state) => state.lampOn);
-  const toggleLamp = useStudioStore((state) => state.toggleLamp);
   const lighting = useStudioStore((state) => lightingProfiles[state.room.lighting]);
-  const [hovered, setHovered] = useState(false);
-  useCursor(visible && hovered);
-  const lit = visible && lampOn;
 
   return (
-    <group
-      position={[-0.85, 1.53, -1.5]}
-      visible={visible}
-      onClick={(event) => {
-        if (!visible) return;
-        event.stopPropagation();
-        toggleLamp();
-      }}
-      onPointerOver={() => setHovered(visible)}
-      onPointerOut={() => setHovered(false)}
-    >
+    <group position={[-0.85, 1.53, -1.5]}>
       {/* Lamp base */}
       <mesh position={[0, 0.04, 0]} castShadow>
         <cylinderGeometry args={[0.18, 0.2, 0.08, 32]} />
@@ -41,13 +24,13 @@ export default function Lamp() {
         <meshStandardMaterial
           color="#f8dfa0"
           emissive="#ffc66d"
-          emissiveIntensity={lit ? lighting.lamp : 0}
+          emissiveIntensity={lampOn ? lighting.lamp : 0}
           roughness={0.8}
         />
       </mesh>
 
       {/* Functional lighting */}
-      {lit && (
+      {lampOn && (
         <pointLight
           position={[0, 0.5, 0]}
           color="#ffd48c"
