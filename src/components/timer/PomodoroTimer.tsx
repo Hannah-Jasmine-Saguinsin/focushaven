@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 import TimerScene from "../../scenes/TimerScene";
+import TaskProgress from "../tasks/TaskProgress";
+import { useTasksStore } from "../../stores/tasksStore";
 
 import {
   useTimerStore,
@@ -34,6 +37,13 @@ export default function PomodoroTimer() {
     pause,
     reset,
   } = useTimerStore();
+
+  const activeTask = useTasksStore((state) =>
+    state.tasks.find((task) => task.id === state.activeTaskId && !task.completedAt)
+  );
+  const completedForTask = activeTask
+    ? sessions.filter((session) => session.mode === "focus" && session.taskId === activeTask.id).length
+    : 0;
 
   const today = new Date().toDateString();
 
@@ -103,6 +113,15 @@ export default function PomodoroTimer() {
           Customize
         </button>
       </div>
+
+      {activeTask && (
+        <div className="active-task-progress">
+          <Link to="/tasks" aria-label={`Active task: ${activeTask.title}. Open Tasks`}>
+            {activeTask.title}
+          </Link>
+          <TaskProgress completed={completedForTask} estimated={activeTask.estimatedPomodoros} />
+        </div>
+      )}
 
       {/* Custom durations */}
 

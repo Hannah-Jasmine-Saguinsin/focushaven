@@ -138,6 +138,30 @@
   cursor: not-allowed;
 }
 
+.active-task-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: 100%;
+  padding: 4px 12px;
+  border: 1px solid #c3a17b44;
+  border-radius: 30px;
+  background: #fff8e980;
+}
+
+.active-task-progress a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.active-task-progress a:hover {
+  text-decoration: underline;
+}
+
 /* Duration customization */
 
 .timer-settings {

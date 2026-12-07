@@ -9,6 +9,7 @@ import Navigation from "./components/navigation/Navigation";
 import Environment from "./scenes/Environment";
 import Focus from "./pages/Focus";
 import Notes from "./pages/Notes";
+import Tasks from "./pages/Tasks";
 
 import { useTimerEngine } from "./hooks/useTimerEngine";
 import { useAudioEngine } from "./hooks/useAudioEngine";
@@ -42,10 +43,7 @@ export default function App() {
 
               <Route path="/notes" element={<Notes />} />
 
-              <Route
-                path="/tasks"
-                element={<PlaceholderPage title="Tasks" />}
-              />
+              <Route path="/tasks" element={<Tasks />} />
 
               <Route
                 path="/insights"

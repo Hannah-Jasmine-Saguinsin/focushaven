@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { useTasksStore } from "./tasksStore";
 
 export type TimerMode =
   | "focus"
@@ -11,6 +12,7 @@ interface Session {
   mode: TimerMode;
   duration: number;
   completedAt: string;
+  taskId?: string;
 }
 
 interface TimerState {
@@ -19,6 +21,8 @@ interface TimerState {
   remaining: number;
   running: boolean;
   endTime: number | null;
+  // Undefined is a fresh timer. Null is a session started without a task.
+  sessionTaskId: string | null | undefined;
   sessions: Session[];
 
   start: () => void;
@@ -46,6 +50,7 @@ export const useTimerStore = create<TimerState>()(
       remaining: 25 * 60,
       running: false,
       endTime: null,
+      sessionTaskId: undefined,
       sessions: [],
 
       start: () => {
@@ -55,6 +60,10 @@ export const useTimerStore = create<TimerState>()(
 
         set({
           running: true,
+          sessionTaskId:
+            state.mode === "focus" && state.sessionTaskId === undefined
+              ? useTasksStore.getState().activeTaskId
+              : state.sessionTaskId,
           endTime:
             Date.now() + state.remaining * 1000,
         });
@@ -76,6 +85,7 @@ export const useTimerStore = create<TimerState>()(
           remaining: durations[mode] * 60,
           running: false,
           endTime: null,
+          sessionTaskId: undefined,
         });
       },
 
@@ -85,6 +95,7 @@ export const useTimerStore = create<TimerState>()(
           remaining: get().durations[mode] * 60,
           running: false,
           endTime: null,
+          sessionTaskId: undefined,
         });
       },
 
@@ -109,6 +120,7 @@ export const useTimerStore = create<TimerState>()(
                 remaining: value * 60,
                 running: false,
                 endTime: null,
+                sessionTaskId: undefined,
               }
             : {}),
         });
@@ -136,12 +148,16 @@ export const useTimerStore = create<TimerState>()(
             completedAt: new Date(
               state.endTime
             ).toISOString(),
+            ...(state.mode === "focus" && state.sessionTaskId
+              ? { taskId: state.sessionTaskId }
+              : {}),
           };
 
           set({
             remaining: 0,
             running: false,
             endTime: null,
+            sessionTaskId: undefined,
             sessions: [...state.sessions, session],
           });
 
