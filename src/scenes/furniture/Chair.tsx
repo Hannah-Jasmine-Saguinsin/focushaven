@@ -1,9 +1,9 @@
 import { RoundedBox } from "@react-three/drei";
-import { useRoomStore } from "../../stores/roomStore";
+import { chairColors, useStudioStore } from "../../stores/useStudioStore";
 
 export default function Chair() {
-  const color = useRoomStore(
-    (state) => state.chairColor
+  const color = useStudioStore(
+    ({ room }) => room.chairColorOverride ?? chairColors[room.chair]
   );
 
   return (
@@ -47,12 +47,12 @@ export default function Chair() {
             position={[0, 1.1, 0]}
             castShadow
           >
-            <meshStandardMaterial color={color} />
+            <meshStandardMaterial color="#625e55" />
           </RoundedBox>
 
           <mesh position={[0, 0.95, 0.2]}>
             <boxGeometry args={[0.08, 0.3, 0.08]} />
-            <meshStandardMaterial color={color} />
+            <meshStandardMaterial color="#625e55" />
           </mesh>
         </group>
       ))}

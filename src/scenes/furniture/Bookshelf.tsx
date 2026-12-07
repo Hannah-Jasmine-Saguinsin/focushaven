@@ -1,10 +1,11 @@
 import { RoundedBox } from "@react-three/drei";
-import { useRoomStore } from "../../stores/roomStore";
+import { useStudioStore } from "../../stores/useStudioStore";
+import { StudioPlant } from "../StudioDecor";
 
 export default function Bookshelf() {
-  const color = useRoomStore(
-    (state) => state.furnitureColor
-  );
+  const color = useStudioStore((state) => state.room.wood);
+  const showBooks = useStudioStore((state) => state.room.decor.books);
+  const showPlant = useStudioStore((state) => state.room.decor.plant);
 
   return (
     <group position={[1.95, 0, -1.65]}>
@@ -44,9 +45,11 @@ export default function Bookshelf() {
         </RoundedBox>
       ))}
 
+      {showPlant && <StudioPlant position={[0, 2.78, 0]} />}
+
       {/* Small collection of books */}
-      {["#e8d6ae", "#b5b99c", "#e9bc83"].map(
-        (bookColor, i) => (
+      <group visible={showBooks}>
+        {["#e8d6ae", "#b5b99c", "#e9bc83"].map((bookColor, i) => (
           <RoundedBox
             key={i}
             args={[0.12, 0.4 + i * 0.03, 0.32]}
@@ -59,8 +62,8 @@ export default function Bookshelf() {
           >
             <meshStandardMaterial color={bookColor} />
           </RoundedBox>
-        )
-      )}
+        ))}
+      </group>
     </group>
   );
 }

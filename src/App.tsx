@@ -11,6 +11,7 @@ import Focus from "./pages/Focus";
 import Notes from "./pages/Notes";
 import Tasks from "./pages/Tasks";
 import Insights from "./pages/Insights";
+import Studio from "./pages/Studio";
 
 import { useTimerEngine } from "./hooks/useTimerEngine";
 import { useAudioEngine } from "./hooks/useAudioEngine";
@@ -48,10 +49,7 @@ export default function App() {
 
               <Route path="/insights" element={<Insights />} />
 
-              <Route
-                path="/studio"
-                element={<PlaceholderPage title="Studio" />}
-              />
+              <Route path="/studio" element={<Studio />} />
 
               <Route
                 path="/settings"

@@ -7,15 +7,15 @@ import Bookshelf from "./furniture/Bookshelf";
 import Lamp from "./furniture/Lamp";
 import Window from "./furniture/Window";
 
-import { useRoomStore } from "../stores/roomStore";
+import { useStudioStore } from "../stores/useStudioStore";
 
 export default function Room() {
-  const wallColor = useRoomStore(
-    (state) => state.wallColor
+  const wallColor = useStudioStore(
+    (state) => state.room.wall
   );
 
-  const floorColor = useRoomStore(
-    (state) => state.floorColor
+  const floorColor = useStudioStore(
+    (state) => state.room.floor
   );
 
   return (

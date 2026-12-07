@@ -1,10 +1,10 @@
 import { RoundedBox } from "@react-three/drei";
-import { useRoomStore } from "../../stores/roomStore";
+import { useStudioStore } from "../../stores/useStudioStore";
+import { StudioMug } from "../StudioDecor";
 
 export default function Desk() {
-  const color = useRoomStore(
-    (state) => state.furnitureColor
-  );
+  const color = useStudioStore((state) => state.room.wood);
+  const showMug = useStudioStore((state) => state.room.decor.mug);
 
   return (
     <group position={[0.2, 0, -1.25]}>
@@ -21,6 +21,7 @@ export default function Desk() {
           roughness={0.75}
         />
       </RoundedBox>
+      {showMug && <StudioMug position={[1.02, 1.53, 0.24]} />}
 
       {/* Desk side supports */}
       {[-1.23, 1.23].map((x) => (

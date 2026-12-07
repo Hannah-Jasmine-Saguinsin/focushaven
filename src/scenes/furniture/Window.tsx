@@ -1,6 +1,9 @@
 import { RoundedBox } from "@react-three/drei";
+import { lightingProfiles, useStudioStore } from "../../stores/useStudioStore";
 
 export default function Window() {
+  const sky = useStudioStore((state) => lightingProfiles[state.room.lighting].sky);
+
   return (
     <group
       position={[-2.35, 2.35, -0.55]}
@@ -24,8 +27,8 @@ export default function Window() {
           position={[x, 0, 0.09]}
         >
           <meshStandardMaterial
-            color="#cbdde1"
-            emissive="#dce9ed"
+            color={sky}
+            emissive={sky}
             emissiveIntensity={0.2}
             roughness={0.25}
           />

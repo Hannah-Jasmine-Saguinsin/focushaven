@@ -73,7 +73,7 @@ export default function RoomScene() {
     >
       <AdaptiveCamera />
 
-      <Lighting />
+      <Lighting studio />
 
       <Room />
 
