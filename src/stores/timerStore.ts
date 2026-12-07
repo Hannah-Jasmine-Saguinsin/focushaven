@@ -13,6 +13,13 @@ interface Session {
   duration: number;
   completedAt: string;
   taskId?: string;
+  taskTitle?: string;
+}
+
+interface SessionSnapshot {
+  id: string;
+  duration: number;
+  taskTitle?: string;
 }
 
 interface TimerState {
@@ -23,12 +30,15 @@ interface TimerState {
   endTime: number | null;
   // Undefined is a fresh timer. Null is a session started without a task.
   sessionTaskId: string | null | undefined;
+  sessionSnapshot: SessionSnapshot | null;
   sessions: Session[];
+  unlockedMilestones: string[];
 
   start: () => void;
   pause: () => void;
   reset: () => void;
   tick: () => void;
+  unlockMilestones: (ids: string[]) => void;
   setMode: (mode: TimerMode) => void;
   setDuration: (
     mode: TimerMode,
@@ -51,19 +61,38 @@ export const useTimerStore = create<TimerState>()(
       running: false,
       endTime: null,
       sessionTaskId: undefined,
+      sessionSnapshot: null,
       sessions: [],
+      unlockedMilestones: [],
+
+      unlockMilestones: (ids) =>
+        set((state) => {
+          const unlockedMilestones = [...new Set([...state.unlockedMilestones, ...ids])];
+          return unlockedMilestones.length === state.unlockedMilestones.length
+            ? state
+            : { unlockedMilestones };
+        }),
 
       start: () => {
         const state = get();
 
         if (state.running || state.remaining <= 0) return;
 
+        const { activeTaskId, tasks } = useTasksStore.getState();
+        const activeTask = state.mode === "focus" && state.sessionTaskId === undefined
+          ? tasks.find((task) => task.id === activeTaskId)
+          : undefined;
+
         set({
           running: true,
-          sessionTaskId:
-            state.mode === "focus" && state.sessionTaskId === undefined
-              ? useTasksStore.getState().activeTaskId
-              : state.sessionTaskId,
+          sessionTaskId: state.sessionTaskId === undefined
+            ? activeTask?.id ?? null
+            : state.sessionTaskId,
+          sessionSnapshot: state.sessionSnapshot ?? {
+            id: crypto.randomUUID(),
+            duration: state.durations[state.mode],
+            taskTitle: activeTask?.title,
+          },
           endTime:
             Date.now() + state.remaining * 1000,
         });
@@ -86,6 +115,7 @@ export const useTimerStore = create<TimerState>()(
           running: false,
           endTime: null,
           sessionTaskId: undefined,
+          sessionSnapshot: null,
         });
       },
 
@@ -96,6 +126,7 @@ export const useTimerStore = create<TimerState>()(
           running: false,
           endTime: null,
           sessionTaskId: undefined,
+          sessionSnapshot: null,
         });
       },
 
@@ -121,6 +152,7 @@ export const useTimerStore = create<TimerState>()(
                 running: false,
                 endTime: null,
                 sessionTaskId: undefined,
+                sessionSnapshot: null,
               }
             : {}),
         });
@@ -142,14 +174,14 @@ export const useTimerStore = create<TimerState>()(
 
         if (remaining === 0) {
           const session: Session = {
-            id: crypto.randomUUID(),
+            id: state.sessionSnapshot?.id ?? `legacy-${state.mode}-${state.endTime}`,
             mode: state.mode,
-            duration: state.durations[state.mode],
+            duration: state.sessionSnapshot?.duration ?? state.durations[state.mode],
             completedAt: new Date(
               state.endTime
             ).toISOString(),
             ...(state.mode === "focus" && state.sessionTaskId
-              ? { taskId: state.sessionTaskId }
+              ? { taskId: state.sessionTaskId, taskTitle: state.sessionSnapshot?.taskTitle }
               : {}),
           };
 
@@ -158,7 +190,10 @@ export const useTimerStore = create<TimerState>()(
             running: false,
             endTime: null,
             sessionTaskId: undefined,
-            sessions: [...state.sessions, session],
+            sessionSnapshot: null,
+            sessions: state.sessions.some(({ id }) => id === session.id)
+              ? state.sessions
+              : [...state.sessions, session],
           });
 
           return;
@@ -172,6 +207,26 @@ export const useTimerStore = create<TimerState>()(
 
     {
       name: "focushaven-timer",
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<TimerState> | undefined;
+        const seen = new Set<string>();
+        const sessions = (saved?.sessions ?? current.sessions).filter(({ id }) => {
+          if (!id) return true;
+          if (seen.has(id)) return false;
+          seen.add(id);
+          return true;
+        });
+
+        return {
+          ...current,
+          ...saved,
+          sessions,
+          unlockedMilestones: [...new Set([
+            ...current.unlockedMilestones,
+            ...(saved?.unlockedMilestones ?? []),
+          ])],
+        };
+      },
     }
   )
 );
