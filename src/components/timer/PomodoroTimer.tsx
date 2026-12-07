@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import TimerScene, { type TimerView } from "../../scenes/TimerScene";
 import { formatClock } from "../../scenes/timer/ClockDisplay";
+import ClockCustomizer from "./ClockCustomizer";
 import TaskProgress from "../tasks/TaskProgress";
 import { useTasksStore } from "../../stores/tasksStore";
 
@@ -26,6 +27,11 @@ export default function PomodoroTimer() {
   const [showSettings, setShowSettings] =
     useState(false);
   const view = useRef<TimerView>(null);
+  const customizeButton = useRef<HTMLButtonElement>(null);
+  const closeSettings = useCallback(() => {
+    setShowSettings(false);
+    customizeButton.current?.focus();
+  }, []);
 
   const {
     mode,
@@ -88,7 +94,7 @@ export default function PomodoroTimer() {
 
       {/* Actual 3D clock */}
 
-      <div className="timer-canvas">
+      <div className="clock-viewport">
         <TimerScene viewRef={view} />
       </div>
       <span className="clock-time-accessible" role="timer" aria-label="Time remaining">
@@ -97,7 +103,7 @@ export default function PomodoroTimer() {
 
       {/* Accessible controls */}
 
-      <div className="timer-controls">
+      <div className="clock-toolbar">
         <button
           onClick={running ? pause : start}
           disabled={remaining === 0}
@@ -110,10 +116,10 @@ export default function PomodoroTimer() {
         </button>
 
         <button
+          ref={customizeButton}
           aria-expanded={showSettings}
-          onClick={() =>
-            setShowSettings(!showSettings)
-          }
+          aria-controls={showSettings ? "clock-customizer" : undefined}
+          onClick={() => showSettings ? closeSettings() : setShowSettings(true)}
         >
           Customize
         </button>
@@ -131,31 +137,36 @@ export default function PomodoroTimer() {
         </div>
       )}
 
-      {/* Custom durations */}
-
       {showSettings && (
-        <div className="timer-settings">
-          {modes.map((item) => (
-            <label key={item.value}>
-              <span>{item.label}</span>
-
-              <input
-                type="number"
-                min={1}
-                max={120}
-                defaultValue={durations[item.value]}
-                onBlur={(event) =>
-                  setDuration(
-                    item.value,
-                    event.currentTarget.valueAsNumber
-                  )
-                }
-              />
-
-              <span>min</span>
-            </label>
-          ))}
-        </div>
+        <ClockCustomizer
+          close={closeSettings}
+          durations={
+            <div className="timer-settings">
+              {modes.map((item) => (
+                <label key={item.value}>
+                  <span>{item.label}</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={120}
+                    defaultValue={durations[item.value]}
+                    onBlur={(event) => {
+                      const input = event.currentTarget;
+                      const value = input.valueAsNumber;
+                      if (Number.isFinite(value) && value !== durations[item.value]) {
+                        setDuration(item.value, value);
+                        input.value = String(useTimerStore.getState().durations[item.value]);
+                      } else if (!Number.isFinite(value)) {
+                        input.value = String(durations[item.value]);
+                      }
+                    }}
+                  />
+                  <span>min</span>
+                </label>
+              ))}
+            </div>
+          }
+        />
       )}
 
       {/* Session progress */}

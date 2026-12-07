@@ -7,6 +7,7 @@ export type Chair = "Classic" | "Caramel" | "Sage";
 export type Decor = "plant" | "lamp" | "books" | "mug";
 export type ClockAppearance = {
   casing: string;
+  bezel: string;
   screen: string;
   digits: string;
   buttons: string;
@@ -15,11 +16,31 @@ export type ClockAppearance = {
 
 export const DEFAULT_CLOCK: ClockAppearance = {
   casing: "#F2CD83",
+  bezel: "#FFF0CB",
   screen: "#39382E",
   digits: "#F8E3A5",
   buttons: "#F2CD83",
   accent: "#A78A62",
 };
+
+export const clockPresets = {
+  Honey: {
+    casing: "#E6C77D", bezel: "#FFF0D1", screen: "#302C21",
+    digits: "#FFE5A0", buttons: "#EAD29B", accent: "#B58B4C",
+  },
+  Sage: {
+    casing: "#A8B59A", bezel: "#E8EBDD", screen: "#29372E",
+    digits: "#E8F4C9", buttons: "#C5D0B6", accent: "#788A70",
+  },
+  Rose: {
+    casing: "#D6A69C", bezel: "#F8E6DD", screen: "#423032",
+    digits: "#FFE4D4", buttons: "#E8BEB0", accent: "#AA766A",
+  },
+  Midnight: {
+    casing: "#51566A", bezel: "#777D91", screen: "#202330",
+    digits: "#F6DFA8", buttons: "#9296A6", accent: "#C5A36C",
+  },
+} satisfies Record<string, ClockAppearance>;
 
 function mergeClock(base: ClockAppearance, patch?: Partial<ClockAppearance>) {
   const clock = { ...base };
@@ -119,7 +140,7 @@ export const useStudioStore = create<StudioState>()(
       ...initialRoom(),
       clock: { ...DEFAULT_CLOCK },
       setClock: (patch) => set((state) => ({ clock: mergeClock(state.clock, patch) })),
-      resetClock: () => set({ clock: { ...DEFAULT_CLOCK } }),
+      resetClock: () => set({ clock: { ...clockPresets.Honey } }),
       update: (patch) => set((state) => ({
         room: {
           ...state.room,

@@ -48,7 +48,7 @@ export default function ClockButton({
         >
           <meshStandardMaterial
             color={color}
-            roughness={0.65}
+            roughness={0.42}
             emissive={color}
             emissiveIntensity={hovered ? 0.1 : 0}
           />

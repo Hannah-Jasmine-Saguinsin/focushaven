@@ -1,11 +1,11 @@
-import { useImperativeHandle, useLayoutEffect, useRef, type ComponentRef, type Ref } from "react";
+import { useImperativeHandle, useLayoutEffect, useRef, type ComponentRef, type Ref, type RefObject } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import {
   ContactShadows,
   OrbitControls,
 } from "@react-three/drei";
 
-import { OrthographicCamera } from "three";
+import { Box3, OrthographicCamera, Sphere, Vector3, type Group, type Object3D } from "three";
 
 import Clock from "./timer/Clock";
 import Lighting from "./Lighting";
@@ -18,38 +18,66 @@ export interface TimerView {
 
 const clockTarget: [number, number, number] = [0, 1.3, 0];
 
-function ClockOrbit({ viewRef }: { viewRef?: Ref<TimerView> }) {
+export function clockZoomBounds(camera: OrthographicCamera, model: Object3D) {
+  model.updateWorldMatrix(true, true);
+  const bounds = new Box3().setFromObject(model);
+  const sphere = bounds.getBoundingSphere(new Sphere());
+  const size = bounds.getSize(new Vector3());
+  // Orbit stays upright. Only the horizontal diagonal can project onto the horizontal axis.
+  const horizontal = Math.max(Math.hypot(size.x, size.z), 0.001);
+  const diameter = Math.max(sphere.radius * 2, 0.001);
+  const fit = Math.min(
+    (camera.right - camera.left) / horizontal,
+    (camera.top - camera.bottom) / diameter
+  );
+  return { target: sphere.center, initial: fit * 0.74, min: fit * 0.48, max: fit * 0.94 };
+}
+
+function ClockOrbit({ viewRef, modelRef }: { viewRef?: Ref<TimerView>; modelRef: RefObject<Group | null> }) {
   const { camera, size, invalidate } = useThree();
   const controlsRef = useRef<ComponentRef<typeof OrbitControls>>(null);
-  const previousBaseZoom = useRef(0);
-  const baseZoom = Math.min(size.width, size.height) / 5.8;
-  const minZoom = baseZoom * 0.65;
-  // The clock's 4.8-unit bounding diameter fits at maximum zoom at every orbit angle.
-  const maxZoom = baseZoom * 1.1;
+  const previousInitialZoom = useRef(0);
 
   useLayoutEffect(() => {
     const controls = controlsRef.current;
-    if (!(camera instanceof OrthographicCamera) || !controls || baseZoom <= 0) return;
-    const previous = previousBaseZoom.current;
+    const model = modelRef.current;
+    if (!(camera instanceof OrthographicCamera) || !controls || !model || !size.width || !size.height) return;
+
+    const { target, initial, min, max } = clockZoomBounds(camera, model);
+    const previous = previousInitialZoom.current;
+    controls.minZoom = min;
+    controls.maxZoom = max;
+    if (!previous) {
+      camera.position.add(target).sub(controls.target);
+      controls.target.copy(target);
+    }
     camera.zoom = previous
-      ? Math.min(maxZoom, Math.max(minZoom, camera.zoom * baseZoom / previous))
-      : baseZoom;
+      ? Math.min(max, Math.max(min, camera.zoom * initial / previous))
+      : initial;
     camera.updateProjectionMatrix();
 
     // Resize the saved fit zoom while retaining the original reset orientation.
     if (previous) {
-      controls.zoom0 = baseZoom;
+      controls.zoom0 = initial;
     } else {
       controls.update();
       controls.saveState();
     }
-    previousBaseZoom.current = baseZoom;
+    previousInitialZoom.current = initial;
     invalidate();
-  }, [camera, baseZoom, minZoom, maxZoom, invalidate]);
+  }, [camera, size.width, size.height, modelRef, invalidate]);
+
+  function zoom(factor: number) {
+    const controls = controlsRef.current;
+    if (!(camera instanceof OrthographicCamera) || !controls) return;
+    camera.zoom = Math.min(controls.maxZoom, Math.max(controls.minZoom, camera.zoom * factor));
+    camera.updateProjectionMatrix();
+    invalidate();
+  }
 
   useImperativeHandle(viewRef, () => ({
-    zoomIn: () => controlsRef.current?.dollyIn(0.9),
-    zoomOut: () => controlsRef.current?.dollyOut(0.9),
+    zoomIn: () => zoom(1.18),
+    zoomOut: () => zoom(1 / 1.18),
     reset: () => {
       const controls = controlsRef.current;
       if (!controls) return;
@@ -60,7 +88,7 @@ function ClockOrbit({ viewRef }: { viewRef?: Ref<TimerView> }) {
       controls.enableDamping = damping;
       invalidate();
     },
-  }), [invalidate]);
+  }));
 
   return (
     <OrbitControls
@@ -71,8 +99,6 @@ function ClockOrbit({ viewRef }: { viewRef?: Ref<TimerView> }) {
       enableDamping
       enableZoom
       enablePan={false}
-      minZoom={minZoom}
-      maxZoom={maxZoom}
       dampingFactor={0.08}
       rotateSpeed={0.6}
       minPolarAngle={0.15}
@@ -85,6 +111,8 @@ export default function TimerScene({ readOnly = false, viewRef }: {
   readOnly?: boolean;
   viewRef?: Ref<TimerView>;
 }) {
+  const modelRef = useRef<Group>(null);
+
   return (
     <Canvas
       shadows
@@ -103,20 +131,20 @@ export default function TimerScene({ readOnly = false, viewRef }: {
     >
       <Lighting />
 
-      <Clock readOnly={readOnly} />
+      <Clock readOnly={readOnly} modelRef={modelRef} />
 
       <ContactShadows
         position={[0, -0.03, 0]}
-        opacity={0.25}
+        opacity={0.31}
         scale={7}
-        blur={3}
+        blur={3.6}
         far={4}
         resolution={256}
         frames={1}
         color="#826345"
       />
 
-      <ClockOrbit viewRef={viewRef} />
+      <ClockOrbit viewRef={viewRef} modelRef={modelRef} />
     </Canvas>
   );
 }

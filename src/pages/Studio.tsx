@@ -1,9 +1,10 @@
 import { useState } from "react";
 import RoomScene from "../scenes/RoomScene";
 import TimerScene from "../scenes/TimerScene";
+import { ClockAppearanceControls } from "../components/timer/ClockCustomizer";
 import {
   useStudioStore, presets, chairColors, lightingProfiles,
-  type Chair, type ClockAppearance, type Decor, type Lighting, type Preset,
+  type Chair, type Decor, type Lighting, type Preset,
 } from "../stores/useStudioStore";
 import "./studio.css";
 
@@ -16,35 +17,6 @@ const floors = [["Sand", "#DFCAA0"], ["Oak", "#C7A77A"], ["Linen", "#E8DDC7"], [
 const decorItems: [Decor, string][] = [
   ["plant", "Indoor plant"], ["lamp", "Desk lamp"], ["books", "Books"], ["mug", "Coffee mug"],
 ];
-const clockFields: { key: keyof ClockAppearance; label: string }[] = [
-  { key: "casing", label: "Casing" },
-  { key: "screen", label: "Screen" },
-  { key: "digits", label: "Digits" },
-  { key: "buttons", label: "Buttons" },
-  { key: "accent", label: "Accents" },
-];
-
-function ClockControls({ clock, onChange, onReset }: {
-  clock: ClockAppearance;
-  onChange: (patch: Partial<ClockAppearance>) => void;
-  onReset: () => void;
-}) {
-  return (
-    <section className="studio-clock-controls">
-      <h3>Make time yours.</h3>
-      <p>Personalize your focus companion.</p>
-      <div className="studio-clock-colors">
-        {clockFields.map(({ key, label }) => (
-          <label className="studio-clock-color" key={key}>
-            <span>{label}</span>
-            <input type="color" value={clock[key]} onChange={(event) => onChange({ [key]: event.currentTarget.value })} />
-          </label>
-        ))}
-      </div>
-      <button type="button" className="studio-clock-reset" onClick={onReset}>Reset clock appearance</button>
-    </section>
-  );
-}
 
 function Swatches({ label, options, value, onChange }: {
   label: string;
@@ -79,9 +51,6 @@ function Swatches({ label, options, value, onChange }: {
 export default function Studio() {
   const [tab, setTab] = useState<Tab>("Furniture");
   const room = useStudioStore((state) => state.room);
-  const clock = useStudioStore((state) => state.clock);
-  const setClock = useStudioStore((state) => state.setClock);
-  const resetClock = useStudioStore((state) => state.resetClock);
   const update = useStudioStore((state) => state.update);
   const toggle = useStudioStore((state) => state.toggle);
   const applyPreset = useStudioStore((state) => state.applyPreset);
@@ -188,7 +157,7 @@ export default function Studio() {
               </div>
             )}
 
-            {clockSelected && <ClockControls clock={clock} onChange={setClock} onReset={resetClock} />}
+            {clockSelected && <ClockAppearanceControls />}
           </div>
           <div className="studio-saved" role="status">Changes saved on this device</div>
         </aside>

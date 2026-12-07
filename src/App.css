@@ -147,9 +147,17 @@
   }
 
   .focus-page {
+    align-items: safe center;
     height: 100%;
     min-height: 0;
     padding: 0 5% 16px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .focus-page::-webkit-scrollbar {
+    display: none;
   }
 
   .timer-space {

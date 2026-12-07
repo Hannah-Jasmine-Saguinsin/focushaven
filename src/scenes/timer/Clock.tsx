@@ -1,5 +1,6 @@
-import { Suspense } from "react";
+import { Suspense, type Ref } from "react";
 import { RoundedBox, Text } from "@react-three/drei";
+import type { Group } from "three";
 
 import ClockButton from "./ClockButton";
 import ClockDisplay, { formatClock } from "./ClockDisplay";
@@ -12,7 +13,10 @@ const modeLabels = {
   longBreak: "LONG BREAK",
 };
 
-export default function Clock({ readOnly = false }: { readOnly?: boolean }) {
+export default function Clock({ readOnly = false, modelRef }: {
+  readOnly?: boolean;
+  modelRef?: Ref<Group>;
+}) {
   const appearance = useStudioStore((state) => state.clock);
   const remaining = useTimerStore(
     (state) => state.remaining
@@ -39,7 +43,7 @@ export default function Clock({ readOnly = false }: { readOnly?: boolean }) {
   );
 
   return (
-    <group position={[0, 1.3, 0]}>
+    <group ref={modelRef} position={[0, 1.3, 0]}>
 
       {/* Main clock body */}
 
@@ -52,7 +56,8 @@ export default function Clock({ readOnly = false }: { readOnly?: boolean }) {
       >
         <meshStandardMaterial
           color={appearance.casing}
-          roughness={0.65}
+          roughness={0.38}
+          metalness={0.03}
         />
       </RoundedBox>
 
@@ -65,8 +70,8 @@ export default function Clock({ readOnly = false }: { readOnly?: boolean }) {
         castShadow
       >
         <meshStandardMaterial
-          color="#fff0cb"
-          roughness={0.75}
+          color={appearance.bezel}
+          roughness={0.52}
         />
       </RoundedBox>
 
@@ -79,7 +84,8 @@ export default function Clock({ readOnly = false }: { readOnly?: boolean }) {
       >
         <meshStandardMaterial
           color={appearance.accent}
-          roughness={0.8}
+          roughness={0.46}
+          metalness={0.08}
         />
       </RoundedBox>
 
@@ -92,7 +98,7 @@ export default function Clock({ readOnly = false }: { readOnly?: boolean }) {
       >
         <meshStandardMaterial
           color={appearance.screen}
-          roughness={0.55}
+          roughness={0.38}
         />
       </RoundedBox>
 
