@@ -1,6 +1,9 @@
-import { RoundedBox, Text, Html } from "@react-three/drei";
+import { Suspense } from "react";
+import { RoundedBox, Text } from "@react-three/drei";
 
 import ClockButton from "./ClockButton";
+import ClockDisplay, { formatClock } from "./ClockDisplay";
+import { DEFAULT_CLOCK, useStudioStore } from "../../stores/useStudioStore";
 import { useTimerStore } from "../../stores/timerStore";
 
 const modeLabels = {
@@ -9,7 +12,8 @@ const modeLabels = {
   longBreak: "LONG BREAK",
 };
 
-export default function Clock() {
+export default function Clock({ readOnly = false }: { readOnly?: boolean }) {
+  const appearance = useStudioStore((state) => state.clock);
   const remaining = useTimerStore(
     (state) => state.remaining
   );
@@ -34,14 +38,6 @@ export default function Clock() {
     (state) => state.reset
   );
 
-  const minutes = Math.floor(remaining / 60)
-    .toString()
-    .padStart(2, "0");
-
-  const seconds = (remaining % 60)
-    .toString()
-    .padStart(2, "0");
-
   return (
     <group position={[0, 1.3, 0]}>
 
@@ -55,7 +51,7 @@ export default function Clock() {
         receiveShadow
       >
         <meshStandardMaterial
-          color="#f2cd83"
+          color={appearance.casing}
           roughness={0.65}
         />
       </RoundedBox>
@@ -82,7 +78,7 @@ export default function Clock() {
         position={[0, 0.25, 0.57]}
       >
         <meshStandardMaterial
-          color="#a78a62"
+          color={appearance.accent}
           roughness={0.8}
         />
       </RoundedBox>
@@ -95,66 +91,48 @@ export default function Clock() {
         position={[0, 0.25, 0.64]}
       >
         <meshStandardMaterial
-          color="#39382e"
+          color={appearance.screen}
           roughness={0.55}
         />
       </RoundedBox>
 
       {/* Functional countdown */}
 
-      <Html
-        transform
-        occlude
-        position={[0, 0.25, 0.69]}
-        distanceFactor={3}
-        pointerEvents="none"
-        style={{ pointerEvents: "none" }}
-        >
-        <div className="clock-display">
-          <span className="clock-mode">
-            {modeLabels[mode]}
-          </span>
-
-          <span className="clock-digits">
-            {minutes}:{seconds}
-          </span>
-
-          <span className="clock-status">
-            {remaining === 0
-              ? "COMPLETE"
-              : running
-                ? "IN SESSION"
-                : "READY"}
-          </span>
-        </div>
-      </Html>
+      <ClockDisplay
+        display={formatClock(remaining)}
+        mode={modeLabels[mode]}
+        status={remaining === 0 ? "COMPLETE" : running ? "IN SESSION" : "READY"}
+        color={appearance.digits}
+      />
 
       {/* Physical controls */}
 
       <ClockButton
         label={running ? "PAUSE" : "START"}
         position={[-0.65, -0.65, 0.65]}
-        color="#f2cd83"
-        onClick={running ? pause : start}
+        color={appearance.buttons}
+        onClick={readOnly ? undefined : running ? pause : start}
       />
 
       <ClockButton
         label="RESET"
         position={[0.65, -0.65, 0.65]}
-        color="#e9d4b5"
-        onClick={reset}
+        color={appearance.buttons === DEFAULT_CLOCK.buttons ? "#e9d4b5" : appearance.buttons}
+        onClick={readOnly ? undefined : reset}
       />
 
       {/* Small brand marking */}
 
-      <Text
-        position={[0, 0.98, 0.57]}
-        fontSize={0.11}
-        color="#94734e"
-        anchorX="center"
-      >
-        F O C U S H A V E N
-      </Text>
+      <Suspense fallback={null}>
+        <Text
+          position={[0, 0.98, 0.57]}
+          fontSize={0.11}
+          color="#94734e"
+          anchorX="center"
+        >
+          F O C U S H A V E N
+        </Text>
+      </Suspense>
 
       {/* Clock feet */}
 
@@ -166,7 +144,7 @@ export default function Clock() {
           position={[x, -1.2, 0]}
           castShadow
         >
-          <meshStandardMaterial color="#b99b76" />
+          <meshStandardMaterial color={appearance.accent === DEFAULT_CLOCK.accent ? "#b99b76" : appearance.accent} />
         </RoundedBox>
       ))}
 

@@ -5,6 +5,32 @@ import { useRoomStore } from "./roomStore";
 export type Lighting = "Daylight" | "Evening" | "Night";
 export type Chair = "Classic" | "Caramel" | "Sage";
 export type Decor = "plant" | "lamp" | "books" | "mug";
+export type ClockAppearance = {
+  casing: string;
+  screen: string;
+  digits: string;
+  buttons: string;
+  accent: string;
+};
+
+export const DEFAULT_CLOCK: ClockAppearance = {
+  casing: "#F2CD83",
+  screen: "#39382E",
+  digits: "#F8E3A5",
+  buttons: "#F2CD83",
+  accent: "#A78A62",
+};
+
+function mergeClock(base: ClockAppearance, patch?: Partial<ClockAppearance>) {
+  const clock = { ...base };
+  for (const key of Object.keys(DEFAULT_CLOCK) as (keyof ClockAppearance)[]) {
+    const color = patch?.[key];
+    if (typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color)) {
+      clock[key] = color.toUpperCase();
+    }
+  }
+  return clock;
+}
 
 export type RoomConfig = {
   wood: string;
@@ -55,12 +81,15 @@ export const lightingProfiles = {
 
 type StudioState = {
   room: RoomConfig;
+  clock: ClockAppearance;
   lampOn: boolean;
   update: (patch: Partial<Omit<RoomConfig, "decor" | "chairColorOverride">>) => void;
   toggle: (key: Decor) => void;
   toggleLamp: () => void;
   applyPreset: (name: Preset) => void;
   reset: () => void;
+  setClock: (patch: Partial<ClockAppearance>) => void;
+  resetClock: () => void;
 };
 
 const copyRoom = (room: RoomConfig): RoomConfig => ({ ...room, decor: { ...room.decor } });
@@ -88,6 +117,9 @@ export const useStudioStore = create<StudioState>()(
   persist(
     (set) => ({
       ...initialRoom(),
+      clock: { ...DEFAULT_CLOCK },
+      setClock: (patch) => set((state) => ({ clock: mergeClock(state.clock, patch) })),
+      resetClock: () => set({ clock: { ...DEFAULT_CLOCK } }),
       update: (patch) => set((state) => ({
         room: {
           ...state.room,
@@ -105,7 +137,11 @@ export const useStudioStore = create<StudioState>()(
     {
       name: "focushaven-studio-v1",
       version: 1,
-      partialize: ({ room, lampOn }) => ({ room, lampOn }),
+      partialize: ({ room, lampOn, clock }) => ({ room, lampOn, clock }),
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<Pick<StudioState, "room" | "lampOn" | "clock">> | undefined;
+        return { ...current, ...saved, clock: mergeClock(DEFAULT_CLOCK, saved?.clock) };
+      },
     }
   )
 );

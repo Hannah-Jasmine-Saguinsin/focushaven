@@ -1,11 +1,11 @@
-import { useState } from "react";
-import { RoundedBox, Text } from "@react-three/drei";
+import { Suspense, useState } from "react";
+import { RoundedBox, Text, useCursor } from "@react-three/drei";
 
 interface ClockButtonProps {
   label: string;
   position: [number, number, number];
   color: string;
-  onClick: () => void;
+  onClick?: () => void;
 }
 
 export default function ClockButton({
@@ -16,29 +16,28 @@ export default function ClockButton({
 }: ClockButtonProps) {
   const [pressed, setPressed] = useState(false);
   const [hovered, setHovered] = useState(false);
+  useCursor(hovered);
 
   return (
     <group
       position={position}
-      onPointerOver={(event) => {
+      onPointerOver={onClick && ((event) => {
         event.stopPropagation();
         setHovered(true);
-        document.body.style.cursor = "pointer";
-      }}
-      onPointerOut={() => {
+      })}
+      onPointerOut={onClick && (() => {
         setHovered(false);
         setPressed(false);
-        document.body.style.cursor = "default";
-      }}
-      onPointerDown={(event) => {
+      })}
+      onPointerDown={onClick && ((event) => {
         event.stopPropagation();
         setPressed(true);
-      }}
-      onPointerUp={() => setPressed(false)}
-      onClick={(event) => {
+      })}
+      onPointerUp={onClick && (() => setPressed(false))}
+      onClick={onClick && ((event) => {
         event.stopPropagation();
         onClick();
-      }}
+      })}
     >
       <group position={[0, 0, pressed ? -0.05 : 0]}>
         <RoundedBox
@@ -55,15 +54,17 @@ export default function ClockButton({
           />
         </RoundedBox>
 
-        <Text
-          position={[0, 0, 0.1]}
-          fontSize={0.105}
-          color="#624832"
-          anchorX="center"
-          anchorY="middle"
-        >
-          {label}
-        </Text>
+        <Suspense fallback={null}>
+          <Text
+            position={[0, 0, 0.1]}
+            fontSize={0.105}
+            color="#624832"
+            anchorX="center"
+            anchorY="middle"
+          >
+            {label}
+          </Text>
+        </Suspense>
       </group>
     </group>
   );

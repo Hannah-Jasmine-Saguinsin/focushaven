@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-import TimerScene from "../../scenes/TimerScene";
+import TimerScene, { type TimerView } from "../../scenes/TimerScene";
+import { formatClock } from "../../scenes/timer/ClockDisplay";
 import TaskProgress from "../tasks/TaskProgress";
 import { useTasksStore } from "../../stores/tasksStore";
 
@@ -24,6 +25,7 @@ const modes: {
 export default function PomodoroTimer() {
   const [showSettings, setShowSettings] =
     useState(false);
+  const view = useRef<TimerView>(null);
 
   const {
     mode,
@@ -87,8 +89,11 @@ export default function PomodoroTimer() {
       {/* Actual 3D clock */}
 
       <div className="timer-canvas">
-        <TimerScene />
+        <TimerScene viewRef={view} />
       </div>
+      <span className="clock-time-accessible" role="timer" aria-label="Time remaining">
+        {formatClock(remaining)}
+      </span>
 
       {/* Accessible controls */}
 
@@ -112,6 +117,9 @@ export default function PomodoroTimer() {
         >
           Customize
         </button>
+        <button type="button" aria-label="Zoom out" onClick={() => view.current?.zoomOut()}>−</button>
+        <button type="button" aria-label="Zoom in" onClick={() => view.current?.zoomIn()}>+</button>
+        <button type="button" onClick={() => view.current?.reset()}>Reset view</button>
       </div>
 
       {activeTask && (

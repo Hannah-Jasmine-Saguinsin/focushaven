@@ -1,12 +1,13 @@
 import { useState } from "react";
 import RoomScene from "../scenes/RoomScene";
+import TimerScene from "../scenes/TimerScene";
 import {
   useStudioStore, presets, chairColors, lightingProfiles,
-  type Chair, type Decor, type Lighting, type Preset,
+  type Chair, type ClockAppearance, type Decor, type Lighting, type Preset,
 } from "../stores/useStudioStore";
 import "./studio.css";
 
-const tabs = ["Furniture", "Materials", "Lighting", "Decor"] as const;
+const tabs = ["Furniture", "Materials", "Lighting", "Decor", "Clock"] as const;
 type Tab = (typeof tabs)[number];
 
 const woods = [["Honey", "#C79B60"], ["Walnut", "#966B48"], ["Birch", "#E3D0AD"], ["Ash", "#9D9C91"]];
@@ -15,6 +16,35 @@ const floors = [["Sand", "#DFCAA0"], ["Oak", "#C7A77A"], ["Linen", "#E8DDC7"], [
 const decorItems: [Decor, string][] = [
   ["plant", "Indoor plant"], ["lamp", "Desk lamp"], ["books", "Books"], ["mug", "Coffee mug"],
 ];
+const clockFields: { key: keyof ClockAppearance; label: string }[] = [
+  { key: "casing", label: "Casing" },
+  { key: "screen", label: "Screen" },
+  { key: "digits", label: "Digits" },
+  { key: "buttons", label: "Buttons" },
+  { key: "accent", label: "Accents" },
+];
+
+function ClockControls({ clock, onChange, onReset }: {
+  clock: ClockAppearance;
+  onChange: (patch: Partial<ClockAppearance>) => void;
+  onReset: () => void;
+}) {
+  return (
+    <section className="studio-clock-controls">
+      <h3>Make time yours.</h3>
+      <p>Personalize your focus companion.</p>
+      <div className="studio-clock-colors">
+        {clockFields.map(({ key, label }) => (
+          <label className="studio-clock-color" key={key}>
+            <span>{label}</span>
+            <input type="color" value={clock[key]} onChange={(event) => onChange({ [key]: event.currentTarget.value })} />
+          </label>
+        ))}
+      </div>
+      <button type="button" className="studio-clock-reset" onClick={onReset}>Reset clock appearance</button>
+    </section>
+  );
+}
 
 function Swatches({ label, options, value, onChange }: {
   label: string;
@@ -49,10 +79,14 @@ function Swatches({ label, options, value, onChange }: {
 export default function Studio() {
   const [tab, setTab] = useState<Tab>("Furniture");
   const room = useStudioStore((state) => state.room);
+  const clock = useStudioStore((state) => state.clock);
+  const setClock = useStudioStore((state) => state.setClock);
+  const resetClock = useStudioStore((state) => state.resetClock);
   const update = useStudioStore((state) => state.update);
   const toggle = useStudioStore((state) => state.toggle);
   const applyPreset = useStudioStore((state) => state.applyPreset);
   const reset = useStudioStore((state) => state.reset);
+  const clockSelected = tab === "Clock";
 
   return (
     <section className="studio-page">
@@ -70,12 +104,14 @@ export default function Studio() {
       </header>
 
       <div className="studio-layout">
-        <div className="studio-stage" data-light={room.lighting}>
-          <div className="studio-stage-label">LIVE WORKSPACE <span aria-hidden="true">●</span></div>
-          <div className="studio-canvas"><RoomScene /></div>
+        <div className="studio-stage" data-light={clockSelected ? undefined : room.lighting}>
+          <div className="studio-stage-label">
+            {clockSelected ? "CLOCK PREVIEW" : "LIVE WORKSPACE"} <span aria-hidden="true">●</span>
+          </div>
+          <div className="studio-canvas">{clockSelected ? <TimerScene readOnly /> : <RoomScene />}</div>
           <div className="studio-stage-caption">
-            <h2>My workspace</h2>
-            <p>Drag to explore your space</p>
+            <h2>{clockSelected ? "My focus clock" : "My workspace"}</h2>
+            <p>{clockSelected ? "Drag to rotate · Scroll or pinch to zoom" : "Drag to explore your space"}</p>
           </div>
         </div>
 
@@ -151,6 +187,8 @@ export default function Studio() {
                 ))}
               </div>
             )}
+
+            {clockSelected && <ClockControls clock={clock} onChange={setClock} onReset={resetClock} />}
           </div>
           <div className="studio-saved" role="status">Changes saved on this device</div>
         </aside>
