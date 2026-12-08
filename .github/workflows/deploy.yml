@@ -32,6 +32,8 @@ jobs:
         run: npm ci
 
       - name: Build application
+        env:
+          DEPLOY_BASE: /focushaven/
         run: npm run build
 
       - name: Configure GitHub Pages
