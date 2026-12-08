@@ -10,6 +10,7 @@ import TaskProgress from "../tasks/TaskProgress";
 import { useTasksStore } from "../../stores/tasksStore";
 
 import {
+  durationLimits,
   useTimerStore,
   type TimerMode,
 } from "../../stores/timerStore";
@@ -237,9 +238,13 @@ export default function PomodoroTimer() {
                   <span>{item.label}</span>
                   <input
                     type="number"
-                    min={1}
-                    max={120}
+                    min={durationLimits.min}
+                    max={durationLimits.max}
+                    key={durations[item.value]}
                     defaultValue={durations[item.value]}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") event.currentTarget.blur();
+                    }}
                     onBlur={(event) => {
                       const input = event.currentTarget;
                       const value = input.valueAsNumber;

@@ -12,28 +12,22 @@ import Notes from "./pages/Notes";
 import Tasks from "./pages/Tasks";
 import Insights from "./pages/Insights";
 import Studio from "./pages/Studio";
+import Settings from "./pages/Settings";
 
 import { useTimerEngine } from "./hooks/useTimerEngine";
 import { useAudioEngine } from "./hooks/useAudioEngine";
+import { useReducedMotion } from "./hooks/useReducedMotion";
 
 import "./App.css";
 
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <section className="placeholder-page">
-      <h1>{title}</h1>
-      <p>This workspace is currently in development.</p>
-    </section>
-  );
-}
-
 export default function App() {
+  const reducedMotion = useReducedMotion();
   useTimerEngine();
   useAudioEngine();
 
   return (
     <HashRouter>
-      <div className="app">
+      <div className="app" data-reduced-motion={reducedMotion || undefined}>
         <Environment />
 
         <div className="interface">
@@ -51,10 +45,7 @@ export default function App() {
 
               <Route path="/studio" element={<Studio />} />
 
-              <Route
-                path="/settings"
-                element={<PlaceholderPage title="Settings" />}
-              />
+              <Route path="/settings" element={<Settings />} />
             </Routes>
           </main>
         </div>

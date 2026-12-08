@@ -1,10 +1,13 @@
 import { lightingProfiles, useStudioStore } from "../stores/useStudioStore";
+import { usePreferencesStore } from "../stores/preferencesStore";
 
 export default function Lighting({ studio = false }: { studio?: boolean }) {
   const profile = useStudioStore((state) => studio ? lightingProfiles[state.room.lighting] : undefined);
   const daylight = lightingProfiles.Daylight;
   const ambientScale = profile ? profile.ambient / daylight.ambient : 1;
   const keyScale = profile ? profile.key / daylight.key : 1;
+  const shadows = usePreferencesStore((state) => state.shadows);
+  const shadowSize = usePreferencesStore((state) => state.quality === "Low" ? 1024 : 2048);
 
   return (
     <>
@@ -19,12 +22,13 @@ export default function Lighting({ studio = false }: { studio?: boolean }) {
       />
 
       <directionalLight
+        key={shadowSize}
         position={[-5, 9, 7]}
         intensity={1.8 * keyScale}
         color={profile?.color ?? "#fff2d8"}
-        castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        castShadow={shadows}
+        shadow-mapSize-width={shadowSize}
+        shadow-mapSize-height={shadowSize}
         shadow-camera-left={-10}
         shadow-camera-right={10}
         shadow-camera-top={10}

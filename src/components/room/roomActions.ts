@@ -1,5 +1,5 @@
 import { useStudioStore, type Lighting } from "../../stores/useStudioStore";
-import { useTimerStore } from "../../stores/timerStore";
+import { hasStartedSession, useTimerStore } from "../../stores/timerStore";
 
 export type RoomAction = "lamp" | "monitor" | "window" | "notebook" | "mug" | "shelf" | "plant";
 
@@ -60,10 +60,7 @@ export function startOrResumeFocus() {
 
 export function requestShortBreak() {
   const timer = useTimerStore.getState();
-  const hasPausedSession = timer.remaining > 0 && (
-    timer.sessionSnapshot !== null || timer.remaining < timer.durations[timer.mode] * 60
-  );
-  if (timer.running || hasPausedSession) return "Finish or reset your session first.";
+  if (hasStartedSession(timer)) return "Finish or reset your session first.";
   if (timer.mode !== "shortBreak" || timer.remaining === 0) timer.setMode("shortBreak");
   return "Short break ready. Start it on the clock.";
 }

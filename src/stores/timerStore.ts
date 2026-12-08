@@ -1,6 +1,10 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useTasksStore } from "./tasksStore";
+import { usePreferencesStore } from "./preferencesStore";
+
+export const durationLimits = { min: 1, max: 120 };
+export const cycleLimits = { min: 1, max: 12 };
 
 export type TimerMode =
   | "focus"
@@ -25,6 +29,7 @@ interface SessionSnapshot {
 interface TimerState {
   mode: TimerMode;
   durations: Record<TimerMode, number>;
+  cycleLength: number;
   remaining: number;
   running: boolean;
   endTime: number | null;
@@ -40,10 +45,45 @@ interface TimerState {
   tick: () => void;
   unlockMilestones: (ids: string[]) => void;
   setMode: (mode: TimerMode) => void;
+  setCycleLength: (length: number) => void;
   setDuration: (
     mode: TimerMode,
     minutes: number
   ) => void;
+}
+
+export function hasStartedSession(state: TimerState) {
+  return state.running || state.sessionSnapshot !== null ||
+    state.sessionTaskId !== undefined ||
+    (state.remaining > 0 && state.remaining < state.durations[state.mode] * 60);
+}
+
+function beginSession(state: TimerState, mode: TimerMode, remaining: number) {
+  const { activeTaskId, tasks } = useTasksStore.getState();
+  const activeTask = mode === "focus" && state.sessionTaskId === undefined
+    ? tasks.find((task) => task.id === activeTaskId)
+    : undefined;
+
+  return {
+    running: true,
+    sessionTaskId: state.sessionTaskId === undefined ? activeTask?.id ?? null : state.sessionTaskId,
+    sessionSnapshot: state.sessionSnapshot ?? {
+      id: crypto.randomUUID(),
+      duration: state.durations[mode],
+      taskTitle: activeTask?.title,
+    },
+    endTime: Date.now() + remaining * 1000,
+  };
+}
+
+function nextBreak(sessions: Session[], cycleLength: number): TimerMode {
+  let focusCount = 0;
+  for (let index = sessions.length - 1; index >= 0; index--) {
+    const { mode } = sessions[index];
+    if (mode === "longBreak") break;
+    if (mode === "focus") focusCount++;
+  }
+  return focusCount % cycleLength === 0 ? "longBreak" : "shortBreak";
 }
 
 export const useTimerStore = create<TimerState>()(
@@ -56,6 +96,7 @@ export const useTimerStore = create<TimerState>()(
         shortBreak: 5,
         longBreak: 15,
       },
+      cycleLength: 4,
 
       remaining: 25 * 60,
       running: false,
@@ -78,33 +119,24 @@ export const useTimerStore = create<TimerState>()(
 
         if (state.running || state.remaining <= 0) return;
 
-        const { activeTaskId, tasks } = useTasksStore.getState();
-        const activeTask = state.mode === "focus" && state.sessionTaskId === undefined
-          ? tasks.find((task) => task.id === activeTaskId)
-          : undefined;
-
-        set({
-          running: true,
-          sessionTaskId: state.sessionTaskId === undefined
-            ? activeTask?.id ?? null
-            : state.sessionTaskId,
-          sessionSnapshot: state.sessionSnapshot ?? {
-            id: crypto.randomUUID(),
-            duration: state.durations[state.mode],
-            taskTitle: activeTask?.title,
-          },
-          endTime:
-            Date.now() + state.remaining * 1000,
-        });
+        set(beginSession(state, state.mode, state.remaining));
       },
 
       pause: () => {
+        const endTime = get().endTime;
         get().tick();
 
+        if (!get().running || get().endTime !== endTime) return;
         set({
           running: false,
           endTime: null,
         });
+      },
+
+      setCycleLength: (length) => {
+        if (Number.isInteger(length) && length >= cycleLimits.min && length <= cycleLimits.max) {
+          set({ cycleLength: length });
+        }
       },
 
       reset: () => {
@@ -134,8 +166,8 @@ export const useTimerStore = create<TimerState>()(
         if (!Number.isFinite(minutes)) return;
 
         const value = Math.min(
-          120,
-          Math.max(1, Math.round(minutes))
+          durationLimits.max,
+          Math.max(durationLimits.min, Math.round(minutes))
         );
 
         const state = get();
@@ -146,14 +178,8 @@ export const useTimerStore = create<TimerState>()(
             [mode]: value,
           },
 
-          ...(state.mode === mode
-            ? {
-                remaining: value * 60,
-                running: false,
-                endTime: null,
-                sessionTaskId: undefined,
-                sessionSnapshot: null,
-              }
+          ...(state.mode === mode && !hasStartedSession(state)
+            ? { remaining: value * 60 }
             : {}),
         });
       },
@@ -185,16 +211,23 @@ export const useTimerStore = create<TimerState>()(
               : {}),
           };
 
-          set({
-            remaining: 0,
+          const sessions = state.sessions.some(({ id }) => id === session.id)
+            ? state.sessions
+            : [...state.sessions, session];
+          const { autoBreak, autoFocus } = usePreferencesStore.getState();
+          const mode = state.mode === "focus" ? nextBreak(sessions, state.cycleLength) : "focus";
+          const ready: TimerState = {
+            ...state,
+            mode,
+            remaining: state.durations[mode] * 60,
             running: false,
             endTime: null,
             sessionTaskId: undefined,
             sessionSnapshot: null,
-            sessions: state.sessions.some(({ id }) => id === session.id)
-              ? state.sessions
-              : [...state.sessions, session],
-          });
+            sessions,
+          };
+          const autoStart = sessions !== state.sessions && (state.mode === "focus" ? autoBreak : autoFocus);
+          set(autoStart ? { ...ready, ...beginSession(ready, mode, ready.remaining) } : ready);
 
           return;
         }
@@ -217,15 +250,28 @@ export const useTimerStore = create<TimerState>()(
           return true;
         });
 
-        return {
+        const hydrated = {
           ...current,
           ...saved,
+          durations: { ...current.durations, ...saved?.durations },
           sessions,
           unlockedMilestones: [...new Set([
             ...current.unlockedMilestones,
             ...(saved?.unlockedMilestones ?? []),
           ])],
         };
+        if (!hydrated.sessionSnapshot && hasStartedSession(hydrated)) {
+          const task = useTasksStore.getState().tasks.find(({ id }) => id === hydrated.sessionTaskId);
+          hydrated.sessionSnapshot = {
+            id: hydrated.endTime === null
+              ? crypto.randomUUID()
+              : `legacy-${hydrated.mode}-${hydrated.endTime}`,
+            duration: hydrated.durations[hydrated.mode],
+            taskTitle: task?.title,
+          };
+          hydrated.sessionTaskId ??= null;
+        }
+        return hydrated;
       },
     }
   )

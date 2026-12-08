@@ -16,6 +16,7 @@ export function useAudioEngine() {
   } = useAudioStore();
 
   useEffect(() => {
+    audioEngine.setMasterVolume(muted ? 0 : masterVolume);
     if (!enabled) {
       audioEngine.stopAll();
       return;
@@ -25,24 +26,19 @@ export function useAudioEngine() {
 
     async function synchronize() {
       try {
-        await audioEngine.initialize();
-
-        if (cancelled) return;
+        const ready = await audioEngine.initialize();
+        if (cancelled || !ready || !useAudioStore.getState().enabled) return;
 
         audioEngine.setMasterVolume(
           muted ? 0 : masterVolume
         );
 
         for (const type of soundTypes) {
-          if (cancelled) return;
-
           if (volumes[type] > 0) {
-            await audioEngine.play(
+            audioEngine.play(
               type,
               volumes[type]
             );
-
-            if (cancelled) return;
           } else {
             audioEngine.stop(type);
           }

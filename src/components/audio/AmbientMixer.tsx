@@ -46,8 +46,7 @@ export default function AmbientMixer() {
     }
 
     try {
-      await audioEngine.initialize();
-      setEnabled(true);
+      if (await audioEngine.initialize()) setEnabled(true);
     } catch (error) {
       console.error(error);
     }

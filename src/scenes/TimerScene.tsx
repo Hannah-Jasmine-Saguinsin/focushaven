@@ -9,6 +9,8 @@ import { Box3, OrthographicCamera, Sphere, Vector3, type Group, type Object3D } 
 
 import Clock from "./timer/Clock";
 import Lighting from "./Lighting";
+import { qualityDpr, usePreferencesStore } from "../stores/preferencesStore";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 
 export interface TimerView {
   zoomIn: () => void;
@@ -17,6 +19,7 @@ export interface TimerView {
 }
 
 const clockTarget: [number, number, number] = [0, 1.3, 0];
+const clockCamera = { position: [3, 3, 10] as [number, number, number], near: 0.1, far: 100 };
 
 export function clockZoomBounds(camera: OrthographicCamera, model: Object3D) {
   model.updateWorldMatrix(true, true);
@@ -37,6 +40,7 @@ function ClockOrbit({ viewRef, modelRef }: { viewRef?: Ref<TimerView>; modelRef:
   const { camera, size, invalidate } = useThree();
   const controlsRef = useRef<ComponentRef<typeof OrbitControls>>(null);
   const previousInitialZoom = useRef(0);
+  const reducedMotion = useReducedMotion();
 
   useLayoutEffect(() => {
     const controls = controlsRef.current;
@@ -96,7 +100,7 @@ function ClockOrbit({ viewRef, modelRef }: { viewRef?: Ref<TimerView>; modelRef:
       makeDefault
       target={clockTarget}
       enableRotate
-      enableDamping
+      enableDamping={!reducedMotion}
       enableZoom
       enablePan={false}
       dampingFactor={0.08}
@@ -113,18 +117,16 @@ export default function TimerScene({ readOnly = false, viewRef, canActivate }: {
   canActivate?: () => boolean;
 }) {
   const modelRef = useRef<Group>(null);
+  const quality = usePreferencesStore((state) => state.quality);
+  const shadows = usePreferencesStore((state) => state.shadows);
 
   return (
     <Canvas
-      shadows
+      shadows={shadows}
       orthographic
-      dpr={[1, 1.5]}
+      dpr={qualityDpr[quality]}
       frameloop="demand"
-      camera={{
-        position: [3, 3, 10],
-        near: 0.1,
-        far: 100,
-      }}
+      camera={clockCamera}
       gl={{
         antialias: true,
         alpha: true,
@@ -134,16 +136,16 @@ export default function TimerScene({ readOnly = false, viewRef, canActivate }: {
 
       <Clock readOnly={readOnly} modelRef={modelRef} canActivate={canActivate} />
 
-      <ContactShadows
+      {shadows && <ContactShadows
         position={[0, -0.03, 0]}
         opacity={0.31}
         scale={7}
         blur={3.6}
         far={4}
-        resolution={256}
+        resolution={quality === "Low" ? 128 : 256}
         frames={1}
         color="#826345"
-      />
+      />}
 
       <ClockOrbit viewRef={viewRef} modelRef={modelRef} />
     </Canvas>

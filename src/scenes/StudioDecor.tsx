@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { Group } from "three";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 
 type Position = [number, number, number];
 
@@ -9,14 +10,20 @@ export function StudioPlant({ position, pulse }: { position: Position; pulse: nu
   const start = useRef<number | null>(null);
   const previousPulse = useRef(pulse);
   const invalidate = useThree((state) => state.invalidate);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (reducedMotion && plant.current) {
+      start.current = null;
+      plant.current.rotation.z = 0;
+      invalidate();
+    }
     if (previousPulse.current === pulse) return;
     previousPulse.current = pulse;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reducedMotion) return;
     start.current = performance.now();
     invalidate();
-  }, [pulse, invalidate]);
+  }, [pulse, invalidate, reducedMotion]);
 
   useFrame(() => {
     if (!plant.current || start.current === null) return;

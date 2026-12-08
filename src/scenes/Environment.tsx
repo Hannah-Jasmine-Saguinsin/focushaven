@@ -1,4 +1,5 @@
 import { Canvas } from "@react-three/fiber";
+import { qualityDpr, usePreferencesStore } from "../stores/preferencesStore";
 
 function Architecture() {
   return (
@@ -21,10 +22,11 @@ function Architecture() {
 }
 
 export default function Environment() {
+  const quality = usePreferencesStore((state) => state.quality);
   return (
     <div className="environment">
       <Canvas
-        dpr={[1, 1.5]}
+        dpr={qualityDpr[quality]}
         camera={{
           position: [0, 4, 15],
           fov: 45,

@@ -23,32 +23,56 @@ class AudioEngine {
     AudioBuffer
   >();
 
-async initialize() {
-  if (!this.context) {
-    this.context = new AudioContext();
+  async initialize() {
+    if (!this.context) {
+      this.context = new AudioContext();
+      this.master = this.context.createGain();
+      this.master.gain.value = 0.5;
+      this.master.connect(this.context.destination);
+    }
 
-    this.master = this.context.createGain();
-    this.master.gain.value = 0.5;
-
-    this.master.connect(
-      this.context.destination
-    );
+    const context = this.context;
+    if (context.state !== "running") await context.resume();
+    return this.context === context && context.state === "running";
   }
 
-  if (this.context.state !== "running") {
-    await this.context.resume();
+  playCompletion(volume: number) {
+    const { context, master } = this;
+    if (!context || !master || context.state !== "running" || volume === 0) return;
+    this.setMasterVolume(volume);
+
+    [523.25, 659.25, 783.99].forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const start = context.currentTime + index * 0.12;
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(0.08, start + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+      oscillator.connect(gain);
+      gain.connect(master);
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        gain.disconnect();
+      };
+      oscillator.start(start);
+      oscillator.stop(start + 0.26);
+    });
   }
 
-  console.log(
-    "Audio context:",
-    this.context.state
-  );
-}
+  lock() {
+    this.stopAll();
+    const { context, master } = this;
+    this.context = null;
+    this.master = null;
+    this.buffers.clear();
+    master?.disconnect();
+    if (context) void context.close().catch(() => {});
+  }
 
-  async play(type: SoundType, volume: number) {
-    await this.initialize();
-
-    if (!this.context || !this.master) return;
+  play(type: SoundType, volume: number) {
+    if (!this.context || !this.master || this.context.state !== "running") return;
 
     if (this.channels.has(type)) {
       this.setVolume(type, volume);
@@ -80,7 +104,6 @@ async initialize() {
     gain.connect(this.master);
 
     source.start();
-    console.log("Playing sound:", type, volume);
     
     this.channels.set(type, {
       source,

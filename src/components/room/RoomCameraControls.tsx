@@ -3,6 +3,7 @@ import { useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { Box3, MathUtils, OrthographicCamera, PerspectiveCamera, Sphere, Vector3, type Group } from "three";
 import { fitDistance, fitOrtho, roomZoomRange } from "./roomCamera";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 
 export type CameraCommand = { action: "in" | "out" | "reset"; seq: number };
 
@@ -17,6 +18,7 @@ export function RoomCameraControls({ room, command, onChange }: {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const lastCommand = useRef<number | null>(null);
   const { camera, size, invalidate } = useThree();
+  const reducedMotion = useReducedMotion();
 
   const fit = useCallback(() => {
     const control = controls.current;
@@ -85,7 +87,7 @@ export function RoomCameraControls({ room, command, onChange }: {
       makeDefault
       enableZoom
       enableRotate
-      enableDamping
+      enableDamping={!reducedMotion}
       enablePan={false}
       dampingFactor={0.09}
       rotateSpeed={0.6}
