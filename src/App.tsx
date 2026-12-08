@@ -1,122 +1,62 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useLayoutEffect, useSyncExternalStore } from "react";
+import {
+  HashRouter,
+  Routes,
+  Route,
+} from "react-router-dom";
 
-function App() {
-  const [count, setCount] = useState(0)
+import Navigation from "./components/navigation/Navigation";
+import Focus from "./pages/Focus";
+import Notes from "./pages/Notes";
+import Tasks from "./pages/Tasks";
+import Insights from "./pages/Insights";
+import Studio from "./pages/Studio";
+import Settings from "./pages/Settings";
+
+import { useTimerEngine } from "./hooks/useTimerEngine";
+import { useAudioEngine } from "./hooks/useAudioEngine";
+import { useReducedMotion } from "./hooks/useReducedMotion";
+import { usePreferencesStore } from "./stores/preferencesStore";
+import { applyAppearance } from "./lib/appearance";
+import { storageHasIssues, subscribeToStorageIssues } from "./stores/localPersistence";
+
+import "./App.css";
+
+export default function App() {
+  const reducedMotion = useReducedMotion();
+  const appearance = usePreferencesStore((state) => state.appearance);
+  const storageIssue = useSyncExternalStore(subscribeToStorageIssues, storageHasIssues);
+  useTimerEngine();
+  useAudioEngine();
+
+  useLayoutEffect(() => applyAppearance(appearance), [appearance]);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <HashRouter>
+      <div className="app" data-reduced-motion={reducedMotion || undefined}>
+        <div className="interface">
+          <Navigation />
+          {storageIssue && <p className="storage-warning" role="status">
+            Some local data could not be read or saved. New edits may only be available in this tab.
+          </p>}
 
-      <div className="ticks"></div>
+          <main className="main-content">
+            <Routes>
+              <Route path="/" element={<Focus />} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+              <Route path="/notes" element={<Notes />} />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+              <Route path="/tasks" element={<Tasks />} />
+
+              <Route path="/insights" element={<Insights />} />
+
+              <Route path="/studio" element={<Studio />} />
+
+              <Route path="/settings" element={<Settings />} />
+            </Routes>
+          </main>
+        </div>
+      </div>
+    </HashRouter>
+  );
 }
-
-export default App

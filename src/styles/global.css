@@ -1,0 +1,70 @@
+@import "./variables.css";
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  display: block;
+  font-family: var(--font-primary);
+  font-size: var(--fh-body);
+  color: var(--fh-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  max-width: none;
+  text-align: initial;
+  isolation: isolate;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+canvas {
+  display: block;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--fh-text);
+  outline-offset: 5px;
+}
+
+::selection {
+  background: var(--fh-accent-soft);
+  color: var(--fh-on-accent);
+}

@@ -1,0 +1,219 @@
+.fh-settings {
+  --fh-page-width: 1060px;
+  padding-block: clamp(18px, 3vh, 36px) 28px;
+}
+
+.fh-settings-header { margin-bottom: var(--space-lg); }
+
+
+.fh-settings-panel {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  border: 1px solid var(--fh-border);
+  border-radius: var(--fh-radius);
+  background: var(--fh-panel);
+  box-shadow: 0 18px 45px #70533112;
+}
+
+.fh-settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: 20px 14px;
+  border-right: 1px solid var(--fh-line);
+}
+
+.fh-settings-nav button,
+.fh-quality button {
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  text-align: left;
+  color: var(--fh-text);
+  background: transparent;
+  font-size: var(--fh-control);
+}
+
+.fh-settings-nav button:hover,
+.fh-quality button:hover { background: var(--fh-hover); }
+
+.fh-settings-nav button[aria-current="true"],
+.fh-quality button[aria-pressed="true"] {
+  border-color: var(--fh-accent-edge);
+  background: var(--fh-accent-soft);
+  box-shadow: 0 2px 6px #9c753414;
+}
+
+.fh-settings-content {
+  min-width: 0;
+  padding: var(--space-lg) 30px;
+}
+
+.fh-settings-content h2 {
+  margin-bottom: var(--space-sm);
+}
+
+.fh-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 52px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--fh-line);
+}
+
+.fh-setting-row strong { font-size: var(--fh-control); font-weight: 600; }
+
+.fh-setting-row small {
+  display: block;
+  margin-top: var(--space-xs);
+  color: var(--fh-muted);
+  font-size: var(--fh-caption);
+}
+
+.fh-setting-control {
+  display: flex;
+  flex-shrink: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--fh-caption);
+}
+
+.fh-number {
+  width: 58px;
+  padding: 7px;
+  border: 1px solid var(--fh-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--fh-input);
+  color: inherit;
+  text-align: center;
+}
+
+.fh-setting-control input[type="range"] {
+  width: clamp(84px, 12vw, 150px);
+  accent-color: var(--fh-accent-edge);
+}
+
+.fh-switch {
+  display: flex;
+  align-items: center;
+  width: 42px;
+  min-height: 28px;
+  padding: 3px;
+  border: 1px solid var(--fh-control-border);
+  border-radius: 999px;
+  background: var(--fh-control-border);
+}
+
+.fh-switch span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--fh-thumb);
+  box-shadow: 0 1px 3px #62483233;
+  transition: transform var(--transition-fast);
+}
+
+.fh-switch[aria-checked="true"] { background: var(--fh-chart); }
+.fh-switch[aria-checked="true"] span { transform: translateX(16px); }
+
+.fh-settings-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border: 1px solid var(--fh-accent-edge);
+  border-radius: 999px;
+  background: var(--fh-accent-soft);
+  color: var(--fh-on-accent);
+  font-size: var(--fh-control);
+  white-space: nowrap;
+  box-shadow: 0 2px 5px #9c753414;
+}
+
+.fh-settings-button:hover:not(:disabled) { background: var(--fh-accent-hover); }
+.fh-settings-button:active:not(:disabled) { transform: translateY(1px); }
+.fh-settings button:disabled { opacity: .55; cursor: not-allowed; }
+.fh-settings .fh-danger { background: var(--fh-danger-surface); border-color: var(--fh-danger-text); color: var(--fh-danger-text); }
+.fh-settings .fh-danger:hover:not(:disabled) { background: var(--fh-danger-hover); }
+.fh-quality { display: flex; flex-wrap: wrap; gap: 2px; }
+.fh-quality button { padding: 7px 9px; font-size: var(--fh-caption); }
+.fh-setting-note { margin-top: 14px; color: var(--fh-muted); font-size: var(--fh-caption); }
+.fh-settings-status:empty { margin: 0; }
+.fh-settings :focus-visible { outline: 2px solid var(--fh-muted); outline-offset: 3px; }
+
+.fh-settings-dialog {
+  width: min(380px, calc(100% - 40px));
+  margin: auto;
+  padding: var(--space-lg);
+  border: 1px solid var(--fh-accent-edge);
+  border-radius: var(--radius-md);
+  background: var(--fh-surface);
+  color: var(--fh-text);
+  box-shadow: 0 20px 60px #62483240;
+}
+
+.fh-settings-dialog::backdrop { background: var(--fh-backdrop); }
+.fh-settings-dialog p { margin-block: var(--space-sm) var(--space-lg); font-size: var(--fh-control); }
+.fh-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-sm); }
+
+@media (max-width: 650px) {
+  .fh-settings-panel { grid-template-columns: minmax(0, 1fr); }
+  .fh-settings-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--fh-line);
+  }
+  .fh-settings-nav button { padding: 7px 10px; font-size: var(--fh-caption); }
+  .fh-settings-content { padding: var(--space-md); }
+  .fh-setting-row { flex-wrap: wrap; gap: var(--space-sm); }
+}
+
+.fh-appearance { display: grid; gap: var(--space-md); }
+.fh-appearance fieldset { min-width: 0; border: 0; }
+.fh-appearance legend { margin-bottom: var(--space-sm); font-weight: 600; }
+
+.fh-atmospheres,
+.fh-themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+  gap: var(--space-sm);
+}
+
+.fh-choice {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--fh-border);
+  border-radius: var(--radius-md);
+  background: var(--fh-panel);
+  color: var(--fh-text);
+  font-size: var(--fh-control);
+  text-align: center;
+}
+
+.fh-choice:hover { background: var(--fh-hover); }
+.fh-choice[aria-pressed="true"] {
+  border-color: var(--fh-accent-edge);
+  box-shadow: inset 0 0 0 1px var(--fh-accent-edge);
+}
+
+.fh-atmosphere-sample { width: 100%; height: 54px; border-radius: var(--radius-sm); }
+.fh-themes .fh-choice { text-transform: capitalize; }
+.fh-swatch { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--fh-border); }
+
+.fh-appearance-footer,
+.fh-appearance-footer label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.fh-appearance-footer { flex-wrap: wrap; justify-content: space-between; }
+.fh-appearance-footer input { width: 40px; height: 32px; cursor: pointer; }

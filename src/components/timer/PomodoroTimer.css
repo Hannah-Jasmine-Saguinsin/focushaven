@@ -1,0 +1,294 @@
+.pomodoro {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 12px;
+  color: var(--fh-text);
+}
+
+.timer-heading {
+  text-align: center;
+}
+
+
+/* Mode selector */
+
+.timer-modes {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mode-button {
+  padding: 8px 13px;
+
+  border: 1px solid transparent;
+  border-radius: 30px;
+
+  background: transparent;
+  color: var(--fh-muted);
+
+  font-size: var(--fh-control);
+  font-weight: 500;
+
+  transition: all 200ms ease;
+}
+
+.mode-button:hover {
+  color: var(--fh-text);
+}
+
+.mode-button.selected {
+  background: var(--fh-accent-soft);
+  border-color: var(--fh-accent-edge);
+  color: var(--fh-on-accent);
+
+  box-shadow:
+    0 3px 6px #62483212,
+    inset 0 2px 2px #ffffff55;
+}
+
+/* 3D clock canvas */
+
+.clock-viewport {
+  width: min(100%, clamp(230px, 53svh, 520px));
+  aspect-ratio: 10 / 11;
+  /* Tighten the stack at the canvas perimeter while keeping the full viewport. */
+  margin-block: -11px;
+  min-width: 0;
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+}
+
+.clock-viewport:active {
+  cursor: grabbing;
+}
+
+.clock-viewport > div {
+  position: absolute !important;
+  inset: 0;
+}
+
+.clock-viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.clock-time-accessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Secondary accessible controls */
+
+.clock-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.clock-customize {
+  min-height: 32px;
+  font-size: var(--fh-control);
+  padding: 6px 12px;
+  transition: background var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.clock-customize.selected:hover {
+  background: var(--fh-accent-hover);
+}
+
+.clock-customize.selected:active {
+  background: var(--fh-accent-hover);
+  box-shadow: inset 0 2px 3px #6248321f;
+  transform: translateY(1px);
+}
+
+.clock-customize:focus-visible,
+.clock-viewport:focus-visible {
+  outline: 2px solid var(--fh-text);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-customize { transition: none; }
+}
+
+.active-task-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: 100%;
+  padding: 4px 12px;
+  border: 1px solid var(--fh-line);
+  border-radius: 30px;
+  background: var(--fh-panel);
+}
+
+.active-task-progress a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fh-caption);
+  font-weight: 600;
+}
+
+.active-task-progress a:hover {
+  text-decoration: underline;
+}
+
+/* Duration customization */
+
+.timer-settings {
+  width: min(100%, 300px);
+
+  padding: 12px 16px;
+  border-radius: 16px;
+
+  background: var(--fh-panel);
+  border: 1px solid var(--fh-line);
+}
+
+.timer-settings label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 6px 0;
+  font-size: var(--fh-caption);
+}
+
+.timer-settings label span:first-child {
+  flex: 1;
+}
+
+.timer-settings input {
+  width: 60px;
+  padding: 6px;
+
+  border: 1px solid var(--fh-control-border);
+  border-radius: 8px;
+
+  background: var(--fh-input);
+  color: var(--fh-text);
+}
+
+/* Session blooms */
+
+.session-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.session-blooms {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  gap: 5px;
+}
+
+.session-bloom {
+  display: block;
+  width: clamp(14px, 2vw, 16px);
+  aspect-ratio: 1;
+}
+
+.session-bloom-image {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.session-bloom-image img {
+  position: absolute;
+  inset: -30%;
+  width: 160%;
+  height: 160%;
+  max-width: none;
+}
+
+.session-bloom-outline {
+  display: grid;
+  grid-template: repeat(2, 1fr) / repeat(2, 1fr);
+  gap: 1px;
+  width: 100%;
+  height: 100%;
+}
+
+.session-bloom-outline i {
+  border: 1px solid var(--fh-accent-edge);
+  border-radius: 68% 68% 24% 68%;
+  background: var(--fh-panel);
+}
+
+.session-bloom-outline i:nth-child(2) { transform: rotate(90deg); }
+.session-bloom-outline i:nth-child(3) { transform: rotate(-90deg); }
+.session-bloom-outline i:nth-child(4) { transform: rotate(180deg); }
+
+.session-bloom-image.is-blooming {
+  animation: session-bloom-in 420ms ease-out;
+}
+
+@keyframes session-bloom-in {
+  0% { opacity: .45; transform: scale(.84); }
+  60% { opacity: 1; transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.session-progress-text {
+  color: var(--fh-text);
+  font-size: var(--fh-caption);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.session-progress-text strong {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-bloom-image.is-blooming { animation: none; }
+}
+
+@media (max-width: 768px) {
+  .pomodoro {
+    padding-top: 12px;
+  }
+
+  .clock-viewport {
+    width: min(100%, 440px);
+  }
+}
+
+@media (min-width: 1100px) {
+  .pomodoro .clock-customizer {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 100%;
+    transform: translateY(-50%);
+    width: min(440px, 40vw);
+    margin: 0 0 0 12px;
+  }
+}

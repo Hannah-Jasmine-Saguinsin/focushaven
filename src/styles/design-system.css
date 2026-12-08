@@ -1,0 +1,136 @@
+:root {
+  color-scheme: light;
+  --fh-page-title: clamp(1.875rem, 3vw, 2.5rem);
+  --fh-focus-title: clamp(1.75rem, 2.7vw, 2.25rem);
+  --fh-section-title: 1.5rem;
+  --fh-card-title: 1.125rem;
+  --fh-body: .9375rem;
+  --fh-control: .875rem;
+  --fh-caption: .8125rem;
+  --fh-eyebrow: .6875rem;
+  --fh-stat: 2.25rem;
+  --fh-brand: 1.75rem;
+  --fh-radius: var(--radius-lg);
+  --fh-content-width: 1280px;
+  --fh-gutter: clamp(16px, 4vw, 64px);
+  --fh-accent: #b58a43;
+  --fh-accent-soft: #f8e3a5;
+  --fh-on-accent: #30251d;
+  --fh-text: #493a2c;
+  --fh-muted: #47392c;
+  --fh-panel: #fff8e37a;
+  --fh-border: #ffffffa6;
+  --fh-bg: linear-gradient(165deg, #fff4d9 20%, #c9b995 100%);
+  --fh-surface: #fff3d9;
+  --fh-input: #fff8e9a8;
+  --fh-line: #62483237;
+  --fh-control-border: #776650;
+  --fh-hover: color-mix(in srgb, var(--fh-accent) 14%, var(--fh-panel));
+  --fh-selection: color-mix(in srgb, var(--fh-accent) 22%, var(--fh-panel));
+  --fh-accent-hover: color-mix(in srgb, var(--fh-accent-soft) 91%, var(--fh-accent));
+  --fh-accent-edge: color-mix(in srgb, var(--fh-accent) 38%, var(--fh-text));
+  --fh-chart: color-mix(in srgb, var(--fh-accent) 70%, var(--fh-text));
+  --fh-danger-text: #763929;
+  --fh-danger-surface: #f1dfd0;
+  --fh-danger-hover: #ecd1bf;
+  --fh-success: #43532d;
+  --fh-thumb: #fff8e9;
+  --fh-backdrop: #2c25236b;
+}
+
+:root[data-atmosphere="twilight"],
+:root[data-atmosphere="rainy"] {
+  --fh-text: #382b23;
+  --fh-muted: #352b22;
+}
+
+:root[data-atmosphere="midnight"] {
+  color-scheme: dark;
+  --fh-text: #f5ede0;
+  --fh-muted: #d0c9bd;
+  --fh-panel: #ffffff12;
+  --fh-border: #ffffff3d;
+  --fh-surface: #30394b;
+  --fh-input: #1b2434;
+  --fh-line: #f5ede038;
+  --fh-control-border: #a59d90;
+  --fh-danger-text: #ffc4b5;
+  --fh-danger-surface: #503039;
+  --fh-danger-hover: #633c46;
+  --fh-success: #c8dda4;
+}
+
+html {
+  background: var(--fh-bg) fixed;
+}
+
+:is(html, .fh-scroll, .notes-list, .note-content, .ins-chart-scroll, .task-editor,
+  .fh-settings .fh-settings-dialog, .floating-audio, .clock-customizer) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fh-control-border) 60%, transparent) transparent;
+}
+
+.fh-page {
+  width: min(100%, var(--fh-page-width, var(--fh-content-width)));
+  min-width: 0;
+  min-height: 0;
+  margin-inline: auto;
+  padding-inline: var(--fh-gutter);
+}
+
+.fh-page-title,
+.timer-heading h1 {
+  font-size: var(--fh-page-title);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  font-weight: 650;
+}
+
+.timer-heading h1 { font-size: var(--fh-focus-title); }
+
+.fh-section-title {
+  font-size: var(--fh-section-title);
+  line-height: 1.25;
+  font-weight: 650;
+}
+
+.fh-eyebrow {
+  font-size: var(--fh-eyebrow);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+:is(.fh-scroll, .notes-list, .ins-chart-scroll):focus-visible {
+  outline: 2px solid var(--fh-text);
+  outline-offset: -3px;
+}
+
+:is(.tasks-toolbar .is-selected, .tasks-toolbar .tasks-primary,
+  .tasks-toolbar button:hover, .tasks-page .task-action:hover,
+  .task-editor-close:hover, .ins-tabs button.selected, .ins-tabs button:hover,
+  .ins-pill, .studio-tabs button[aria-pressed="true"],
+  .fh-settings-nav button[aria-current="true"], .fh-quality button[aria-pressed="true"],
+  .clock-tabs button[aria-pressed="true"], .clock-pill:hover,
+  .ambient-mixer button.active, .ambient-mixer button:hover,
+  .camera-toolbar :is(.camera-zoom, .camera-reset) button:is(:hover, :active)) {
+  color: var(--fh-on-accent);
+}
+
+.tasks-page .task-editor .task-delete:hover {
+  color: var(--fh-danger-text);
+}
+
+@media (width > 900px) {
+  .fh-scroll {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+@media (pointer: coarse) {
+  :is(.mode-button, .audio-toggle, .audio-close, .audio-power, .fh-settings-button,
+    .fh-settings-nav button, .tasks-toolbar button, .notes-primary) {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,82 @@
+.room-interactive-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(340px, 54svh, 620px);
+  min-width: 0;
+  isolation: isolate;
+}
+
+.room-interactive-stage > div:first-child {
+  width: 100%;
+  height: 100%;
+}
+
+.room-interactive-stage canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.room-interactive-stage:active canvas { cursor: grabbing; }
+.room-interactive-stage[data-hotspot="true"] canvas { cursor: pointer; }
+
+.room-keyboard-object {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.room-interaction-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--fh-text);
+  background: var(--fh-surface);
+  border: 1px solid var(--fh-border);
+  box-shadow: 0 5px 18px #62483212;
+  font-size: var(--fh-caption);
+  text-align: center;
+}
+
+.room-interaction-hint:empty { display: none; }
+
+.room-interactive-stage[data-unavailable="true"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: auto;
+  min-height: 220px;
+  gap: var(--space-sm);
+}
+
+.room-interactive-stage[data-unavailable="true"] > .scene-guard {
+  height: auto;
+  min-height: 36px;
+}
+
+.room-interactive-stage[data-unavailable="true"] .room-interaction-hint {
+  position: static;
+  align-self: center;
+  transform: none;
+}
+
+.room-interactive-stage + .camera-toolbar {
+  padding: 4px 12px 10px;
+}
+
+@media (max-width: 700px) {
+  .room-interactive-stage { height: clamp(300px, 48svh, 440px); }
+}
+

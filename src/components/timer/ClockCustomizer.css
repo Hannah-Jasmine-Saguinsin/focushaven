@@ -1,0 +1,120 @@
+.clock-pill,
+.clock-tabs button,
+.clock-close {
+  font: inherit;
+  color: var(--fh-text);
+  background: var(--fh-panel);
+  border: 1px solid var(--fh-control-border);
+  border-radius: 999px;
+  padding: 9px 15px;
+  cursor: pointer;
+}
+
+.clock-tabs button[aria-pressed="true"],
+.clock-pill:hover {
+  background: var(--fh-accent-soft);
+  box-shadow: 0 3px 9px #94734718;
+}
+
+.clock-customizer {
+  box-sizing: border-box;
+  width: min(100%, 440px);
+  margin: 12px auto;
+  padding: 20px;
+  border: 1px solid var(--fh-border);
+  border-radius: var(--fh-radius);
+  background: var(--fh-surface);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 35px #6e55331a;
+  color: var(--fh-text);
+  max-height: min(55svh, 480px);
+  overflow-y: auto;
+}
+
+.clock-customizer header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.clock-customizer h3,
+.clock-customizer p {
+  margin: 0 0 6px;
+}
+
+.clock-customizer p {
+  font-size: var(--fh-control);
+  color: var(--fh-muted);
+}
+
+.clock-tabs,
+.clock-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.clock-presets button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  font: inherit;
+  font-size: var(--fh-caption);
+  color: inherit;
+  border: 1px solid var(--fh-border);
+  border-radius: 12px;
+  background: var(--fh-panel);
+  padding: 9px;
+  cursor: pointer;
+}
+
+.clock-presets button[aria-pressed="true"] {
+  border-color: var(--fh-accent-edge);
+  background: var(--fh-selection);
+}
+
+.clock-presets span {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  box-shadow: inset 0 2px 5px #fff8, 0 3px 5px #62483220;
+}
+
+.clock-colors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin: 16px 0;
+}
+
+.clock-colors label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--fh-control);
+}
+
+.clock-colors input {
+  width: 36px;
+  height: 30px;
+  flex: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.clock-customizer button:focus-visible,
+.clock-customizer input:focus-visible {
+  outline: 2px solid var(--fh-text);
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .clock-customizer { padding: 14px; }
+  .clock-colors { grid-template-columns: 1fr; }
+}

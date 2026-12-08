@@ -1,0 +1,31 @@
+.task-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fh-muted);
+  font-size: var(--fh-caption);
+  white-space: nowrap;
+}
+
+.task-progress-bloom {
+  position: relative;
+  flex: 0 0 24px;
+  width: 24px;
+}
+
+.task-progress-bloom img:first-child {
+  opacity: 0.32;
+  filter: grayscale(0.75);
+}
+
+.task-progress-bloom img:last-child {
+  position: absolute;
+  inset: 0;
+  transition: clip-path var(--transition-normal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-progress-bloom img:last-child {
+    transition: none;
+  }
+}
