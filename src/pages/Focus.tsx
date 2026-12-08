@@ -10,7 +10,7 @@ export default function Focus() {
   const navigate = useNavigate();
 
   return (
-    <section className="focus-page">
+    <section className="focus-page fh-scroll" tabIndex={0} aria-labelledby="focus-title">
       <div className="timer-space">
         <PomodoroTimer />
       </div>
@@ -33,7 +33,7 @@ export default function Focus() {
       </button>
 
       {showAudio && (
-        <div className="floating-audio">
+        <div className="floating-audio" role="region" aria-label="Soundscape" tabIndex={0}>
           <button
             className="audio-close"
             onClick={() => setShowAudio(false)}

@@ -3,14 +3,14 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: var(--color-text);
+  color: var(--fh-text);
 }
 
 .camera-zoom,
 .camera-reset {
-  border: 1px solid #c3a17b50;
+  border: 1px solid var(--fh-line);
   border-radius: 999px;
-  background: #fff5dcba;
+  background: var(--fh-surface);
   box-shadow: 0 2px 5px #62483212, inset 0 1px #ffffff90;
 }
 
@@ -39,19 +39,19 @@
 .camera-zoom button:first-child { border-radius: 999px 0 0 999px; }
 
 .camera-zoom button:last-child {
-  border-inline-start: 1px solid #c3a17b46;
+  border-inline-start: 1px solid var(--fh-line);
   border-radius: 0 999px 999px 0;
 }
 
 .camera-toolbar .camera-reset button { font-size: 19px; }
 
 .camera-toolbar :is(.camera-zoom, .camera-reset) button:hover {
-  background: var(--color-butter);
+  background: var(--fh-accent-soft);
   filter: none;
 }
 
 .camera-toolbar :is(.camera-zoom, .camera-reset) button:active {
-  background: #efd38e;
+  background: var(--fh-accent-hover);
   box-shadow: inset 0 2px 3px #6248321f;
   transform: translateY(1px);
 }
@@ -59,7 +59,7 @@
 .camera-toolbar button:focus-visible {
   position: relative;
   z-index: 1;
-  outline: 2px solid #80694d;
+  outline: 2px solid var(--fh-text);
   outline-offset: 2px;
 }
 
@@ -75,9 +75,9 @@
   white-space: nowrap;
   padding: 5px 8px;
   border-radius: 8px;
-  background: #fff8e9;
+  background: var(--fh-input);
   box-shadow: 0 3px 10px #6248321c;
-  font-size: 11px;
+  font-size: var(--fh-caption);
   transition: opacity var(--transition-fast);
 }
 
@@ -85,6 +85,14 @@
 .camera-reset:focus-within .camera-tooltip {
   visibility: visible;
   opacity: 1;
+}
+
+@media (max-width: 480px) {
+  .camera-tooltip {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

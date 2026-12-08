@@ -2,9 +2,9 @@
 .clock-tabs button,
 .clock-close {
   font: inherit;
-  color: #624832;
-  background: rgba(255, 242, 205, .55);
-  border: 1px solid rgba(190, 153, 90, .35);
+  color: var(--fh-text);
+  background: var(--fh-panel);
+  border: 1px solid var(--fh-control-border);
   border-radius: 999px;
   padding: 9px 15px;
   cursor: pointer;
@@ -12,7 +12,7 @@
 
 .clock-tabs button[aria-pressed="true"],
 .clock-pill:hover {
-  background: #f8e3a5;
+  background: var(--fh-accent-soft);
   box-shadow: 0 3px 9px #94734718;
 }
 
@@ -21,12 +21,12 @@
   width: min(100%, 440px);
   margin: 12px auto;
   padding: 20px;
-  border: 1px solid #fff9;
-  border-radius: 24px;
-  background: linear-gradient(145deg, #fff7e5b8, #f4e4c080);
+  border: 1px solid var(--fh-border);
+  border-radius: var(--fh-radius);
+  background: var(--fh-surface);
   backdrop-filter: blur(16px);
   box-shadow: 0 14px 35px #6e55331a;
-  color: #624832;
+  color: var(--fh-text);
   max-height: min(55svh, 480px);
   overflow-y: auto;
   scrollbar-width: none;
@@ -50,8 +50,8 @@
 }
 
 .clock-customizer p {
-  font-size: .85rem;
-  color: #80694d;
+  font-size: var(--fh-control);
+  color: var(--fh-muted);
 }
 
 .clock-tabs,
@@ -69,18 +69,18 @@
   gap: 5px;
   flex: 1;
   font: inherit;
-  font-size: .78rem;
+  font-size: var(--fh-caption);
   color: inherit;
-  border: 1px solid #fff9;
+  border: 1px solid var(--fh-border);
   border-radius: 12px;
-  background: #fff5;
+  background: var(--fh-panel);
   padding: 9px;
   cursor: pointer;
 }
 
 .clock-presets button[aria-pressed="true"] {
-  border-color: #c9a365;
-  background: #f8e3a58c;
+  border-color: var(--fh-accent-edge);
+  background: var(--fh-selection);
 }
 
 .clock-presets span {
@@ -102,7 +102,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: .85rem;
+  font-size: var(--fh-control);
 }
 
 .clock-colors input {
@@ -116,7 +116,7 @@
 
 .clock-customizer button:focus-visible,
 .clock-customizer input:focus-visible {
-  outline: 2px solid #80694d;
+  outline: 2px solid var(--fh-text);
   outline-offset: 3px;
 }
 

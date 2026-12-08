@@ -1,28 +1,17 @@
 .fh-settings {
-  width: min(1060px, 100%);
-  min-width: 0;
-  min-height: 0;
-  margin-inline: auto;
-  padding: clamp(18px, 3vh, 36px) 20px 28px;
-  color: var(--color-cocoa);
-  --settings-border: #a98c5926;
-  --settings-muted: #80694d;
-  --settings-accent-border: #d9b976;
+  --fh-page-width: 1060px;
+  padding-block: clamp(18px, 3vh, 36px) 28px;
 }
 
 .fh-settings-header { margin-bottom: var(--space-lg); }
 
-.fh-settings-header h1 {
-  font-size: clamp(30px, 3vw, 44px);
-  letter-spacing: -.045em;
-}
 
 .fh-settings-panel {
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr);
-  border: 1px solid #fff9;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, #fff8e9a8, #fff1d65c);
+  border: 1px solid var(--fh-border);
+  border-radius: var(--fh-radius);
+  background: var(--fh-panel);
   box-shadow: 0 18px 45px #70533112;
 }
 
@@ -31,7 +20,7 @@
   flex-direction: column;
   gap: var(--space-xs);
   padding: 20px 14px;
-  border-right: 1px solid var(--settings-border);
+  border-right: 1px solid var(--fh-line);
 }
 
 .fh-settings-nav button,
@@ -40,17 +29,18 @@
   border: 1px solid transparent;
   border-radius: 999px;
   text-align: left;
-  color: var(--color-cocoa);
+  color: var(--fh-text);
   background: transparent;
+  font-size: var(--fh-control);
 }
 
 .fh-settings-nav button:hover,
-.fh-quality button:hover { background: #fff8e9b3; }
+.fh-quality button:hover { background: var(--fh-hover); }
 
 .fh-settings-nav button[aria-current="true"],
 .fh-quality button[aria-pressed="true"] {
-  border-color: var(--settings-accent-border);
-  background: var(--color-butter);
+  border-color: var(--fh-accent-edge);
+  background: var(--fh-accent-soft);
   box-shadow: 0 2px 6px #9c753414;
 }
 
@@ -61,8 +51,6 @@
 
 .fh-settings-content h2 {
   margin-bottom: var(--space-sm);
-  font-size: 22px;
-  letter-spacing: -.025em;
 }
 
 .fh-setting-row {
@@ -72,16 +60,16 @@
   gap: var(--space-md);
   min-height: 52px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--settings-border);
+  border-bottom: 1px solid var(--fh-line);
 }
 
-.fh-setting-row strong { font-size: 14px; font-weight: 600; }
+.fh-setting-row strong { font-size: var(--fh-control); font-weight: 600; }
 
 .fh-setting-row small {
   display: block;
   margin-top: var(--space-xs);
-  color: var(--settings-muted);
-  font-size: 12px;
+  color: var(--fh-muted);
+  font-size: var(--fh-caption);
 }
 
 .fh-setting-control {
@@ -89,22 +77,22 @@
   flex-shrink: 0;
   align-items: center;
   gap: var(--space-sm);
-  font-size: 13px;
+  font-size: var(--fh-caption);
 }
 
 .fh-number {
   width: 58px;
   padding: 7px;
-  border: 1px solid #c4a777;
+  border: 1px solid var(--fh-control-border);
   border-radius: var(--radius-sm);
-  background: var(--color-vanilla);
+  background: var(--fh-input);
   color: inherit;
   text-align: center;
 }
 
 .fh-setting-control input[type="range"] {
   width: clamp(84px, 12vw, 150px);
-  accent-color: #a88043;
+  accent-color: var(--fh-accent-edge);
 }
 
 .fh-switch {
@@ -113,21 +101,21 @@
   width: 42px;
   min-height: 28px;
   padding: 3px;
-  border: 1px solid #a88d65;
+  border: 1px solid var(--fh-control-border);
   border-radius: 999px;
-  background: #c9b99b;
+  background: var(--fh-control-border);
 }
 
 .fh-switch span {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--color-vanilla);
+  background: var(--fh-thumb);
   box-shadow: 0 1px 3px #62483233;
   transition: transform var(--transition-fast);
 }
 
-.fh-switch[aria-checked="true"] { background: #9d753d; }
+.fh-switch[aria-checked="true"] { background: var(--fh-chart); }
 .fh-switch[aria-checked="true"] span { transform: translateX(16px); }
 
 .fh-settings-button {
@@ -135,70 +123,97 @@
   align-items: center;
   justify-content: center;
   padding: 8px 14px;
-  border: 1px solid var(--settings-accent-border);
+  border: 1px solid var(--fh-accent-edge);
   border-radius: 999px;
-  background: var(--color-butter);
-  color: var(--color-cocoa);
-  font-size: 13px;
+  background: var(--fh-accent-soft);
+  color: var(--fh-on-accent);
+  font-size: var(--fh-control);
   white-space: nowrap;
   box-shadow: 0 2px 5px #9c753414;
 }
 
-.fh-settings-button:hover:not(:disabled) { background: var(--color-honey); }
+.fh-settings-button:hover:not(:disabled) { background: var(--fh-accent-hover); }
 .fh-settings-button:active:not(:disabled) { transform: translateY(1px); }
 .fh-settings button:disabled { opacity: .55; cursor: not-allowed; }
-.fh-settings .fh-danger { background: #f1dfd0; border-color: #bc927e; color: #803f32; }
-.fh-settings .fh-danger:hover:not(:disabled) { background: #ecd1bf; }
+.fh-settings .fh-danger { background: var(--fh-danger-surface); border-color: var(--fh-danger-text); color: var(--fh-danger-text); }
+.fh-settings .fh-danger:hover:not(:disabled) { background: var(--fh-danger-hover); }
 .fh-quality { display: flex; gap: 2px; }
-.fh-quality button { padding: 7px 9px; font-size: 12px; }
-.fh-setting-note { margin-top: 14px; color: var(--settings-muted); font-size: 13px; }
+.fh-quality button { padding: 7px 9px; font-size: var(--fh-caption); }
+.fh-setting-note { margin-top: 14px; color: var(--fh-muted); font-size: var(--fh-caption); }
 .fh-settings-status:empty { margin: 0; }
-.fh-settings :focus-visible { outline: 2px solid var(--settings-muted); outline-offset: 3px; }
+.fh-settings :focus-visible { outline: 2px solid var(--fh-muted); outline-offset: 3px; }
 
 .fh-settings-dialog {
   width: min(380px, calc(100% - 40px));
   margin: auto;
   padding: var(--space-lg);
-  border: 1px solid var(--settings-accent-border);
+  border: 1px solid var(--fh-accent-edge);
   border-radius: var(--radius-md);
-  background: #fff3d9;
-  color: var(--color-cocoa);
+  background: var(--fh-surface);
+  color: var(--fh-text);
   box-shadow: 0 20px 60px #62483240;
   scrollbar-width: none;
 }
 
-.fh-settings-dialog::backdrop { background: #49392355; }
-.fh-settings-dialog h2 { font-size: 20px; }
-.fh-settings-dialog p { margin-block: var(--space-sm) var(--space-lg); font-size: 14px; }
+.fh-settings-dialog::backdrop { background: var(--fh-backdrop); }
+.fh-settings-dialog p { margin-block: var(--space-sm) var(--space-lg); font-size: var(--fh-control); }
 .fh-dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-sm); }
 
-html:has(.fh-settings),
-.fh-settings {
-  scrollbar-width: none;
-}
-
-html:has(.fh-settings)::-webkit-scrollbar,
-.fh-settings::-webkit-scrollbar,
-.fh-settings-dialog::-webkit-scrollbar { display: none; }
-
-@media (width > 900px) {
-  .fh-settings {
-    height: 100%;
-    overflow-y: auto;
-  }
-}
-
 @media (max-width: 650px) {
-  .fh-settings { padding-inline: 12px; }
   .fh-settings-panel { grid-template-columns: minmax(0, 1fr); }
   .fh-settings-nav {
     flex-direction: row;
     flex-wrap: wrap;
     padding: 10px;
     border-right: 0;
-    border-bottom: 1px solid var(--settings-border);
+    border-bottom: 1px solid var(--fh-line);
   }
-  .fh-settings-nav button { padding: 7px 10px; font-size: 12px; }
+  .fh-settings-nav button { padding: 7px 10px; font-size: var(--fh-caption); }
   .fh-settings-content { padding: var(--space-md); }
   .fh-setting-row { flex-wrap: wrap; gap: var(--space-sm); }
 }
+
+.fh-appearance { display: grid; gap: var(--space-md); }
+.fh-appearance fieldset { min-width: 0; border: 0; }
+.fh-appearance legend { margin-bottom: var(--space-sm); font-weight: 600; }
+
+.fh-atmospheres,
+.fh-themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+  gap: var(--space-sm);
+}
+
+.fh-choice {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--fh-border);
+  border-radius: var(--radius-md);
+  background: var(--fh-panel);
+  color: var(--fh-text);
+  font-size: var(--fh-control);
+  text-align: center;
+}
+
+.fh-choice:hover { background: var(--fh-hover); }
+.fh-choice[aria-pressed="true"] {
+  border-color: var(--fh-accent-edge);
+  box-shadow: inset 0 0 0 1px var(--fh-accent-edge);
+}
+
+.fh-atmosphere-sample { width: 100%; height: 54px; border-radius: var(--radius-sm); }
+.fh-themes .fh-choice { text-transform: capitalize; }
+.fh-swatch { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--fh-border); }
+
+.fh-appearance-footer,
+.fh-appearance-footer label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.fh-appearance-footer { flex-wrap: wrap; justify-content: space-between; }
+.fh-appearance-footer input { width: 40px; height: 32px; cursor: pointer; }

@@ -11,6 +11,7 @@ import "@fontsource/jetbrains-mono/500.css";
 
 import "./styles/global.css";
 import App from "./App";
+import "./styles/design-system.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

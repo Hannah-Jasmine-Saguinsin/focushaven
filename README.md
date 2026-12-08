@@ -1,32 +1,29 @@
-# React + TypeScript + Vite
+# FocusHaven
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+FocusHaven is a cozy 3D workspace for focused work. It combines an interactive Pomodoro clock, a customizable room, and a local notebook and task list.
 
-Currently, two official plugins are available:
+- **Focus** includes configurable focus and break sessions, an active task, and a soundscape mixer with rain, fireplace, ocean, and brown noise.
+- **Notes and Tasks** let you write, search, and pin notes, plan work, and track focus sessions against tasks.
+- **Insights** shows completed focus sessions, trends, and milestones.
+- **Studio** customizes room materials, lighting, decor, and the 3D clock.
+- **Settings** covers timer and alert preferences, render quality, workspace atmosphere and accent, and JSON backups.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run locally
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Run `npm run lint` to check the source. To test the production build locally, run:
+
+```sh
+npm run build
+npm run preview
+```
+
+Open the `/focushaven/` path on the preview server. The production build goes to `dist/` and uses the `/focushaven/` GitHub Pages base path. Routes use hashes, so a link such as `/focushaven/#/notes` can be refreshed directly.
+
+## Local data
+
+Notes, tasks, session history, and preferences are stored in this browser profile. There is no account or cloud sync. Use **Settings → Data** to export a JSON backup before clearing browser data or switching browsers.

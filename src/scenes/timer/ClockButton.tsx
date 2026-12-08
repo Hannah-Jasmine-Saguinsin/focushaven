@@ -1,5 +1,6 @@
 import { Suspense, useState } from "react";
 import { RoundedBox, Text, useCursor } from "@react-three/drei";
+import labelFont from "@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-500-normal.woff?url";
 
 interface ClockButtonProps {
   label: string;
@@ -65,6 +66,7 @@ export default function ClockButton({
 
         <Suspense fallback={null}>
           <Text
+            font={labelFont}
             position={[0, 0, 0.1]}
             fontSize={0.105}
             color="#624832"

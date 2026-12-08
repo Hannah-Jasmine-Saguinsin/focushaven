@@ -58,11 +58,11 @@ export default function Studio() {
   const clockSelected = tab === "Clock";
 
   return (
-    <section className="studio-page">
+    <section className="studio-page fh-page fh-scroll" tabIndex={0} aria-labelledby="studio-title">
       <header className="studio-heading">
         <div>
-          <p className="studio-eyebrow">YOUR PERSONAL SPACE</p>
-          <h1>Make yourself at home.</h1>
+          <p className="studio-eyebrow fh-eyebrow">YOUR PERSONAL SPACE</p>
+          <h1 id="studio-title" className="fh-page-title">Make yourself at home.</h1>
           <p>A little world designed by you.</p>
         </div>
         <button type="button" className="studio-text-button" onClick={() => {
@@ -74,7 +74,7 @@ export default function Studio() {
 
       <div className="studio-layout">
         <div className="studio-stage" data-light={clockSelected ? undefined : room.lighting}>
-          <div className="studio-stage-label">
+          <div className="studio-stage-label fh-eyebrow">
             {clockSelected ? "CLOCK PREVIEW" : "LIVE WORKSPACE"} <span aria-hidden="true">●</span>
           </div>
           {clockSelected ? (
@@ -89,7 +89,7 @@ export default function Studio() {
         </div>
 
         <aside className="studio-panel" aria-label="Workspace customization">
-          <h2>Make it yours.</h2>
+          <h2 className="fh-section-title">Make it yours.</h2>
           <p className="studio-muted">Small details, a space of your own.</p>
           <div className="studio-tabs" role="group" aria-label="Customization categories">
             {tabs.map((category) => (
@@ -169,7 +169,7 @@ export default function Studio() {
 
       <section className="studio-presets">
         <div>
-          <h2>Find your atmosphere.</h2>
+          <h2 className="fh-section-title">Find your atmosphere.</h2>
           <p>Start with a preset, then make it yours.</p>
         </div>
         <div className="studio-preset-grid">

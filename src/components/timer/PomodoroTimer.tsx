@@ -102,7 +102,7 @@ export default function PomodoroTimer() {
       aria-label="Pomodoro timer"
     >
       <div className="timer-heading">
-        <h1>Time to focus.</h1>
+        <h1 id="focus-title">Time to focus.</h1>
       </div>
 
       {/* Timer modes */}

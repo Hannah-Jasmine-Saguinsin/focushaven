@@ -42,11 +42,11 @@
   max-width: calc(100% - 24px);
   padding: 8px 14px;
   border-radius: 999px;
-  color: #624832;
-  background: rgba(255, 246, 226, .88);
-  border: 1px solid rgba(255, 255, 255, .8);
+  color: var(--fh-text);
+  background: var(--fh-surface);
+  border: 1px solid var(--fh-border);
   box-shadow: 0 5px 18px #62483212;
-  font-size: .8rem;
+  font-size: var(--fh-caption);
   text-align: center;
 }
 

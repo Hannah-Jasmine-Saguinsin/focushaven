@@ -54,14 +54,14 @@ export default function Notes() {
     : 0;
 
   return (
-    <section className="notes-page">
+    <section className="notes-page fh-page fh-scroll" tabIndex={0} aria-labelledby="notes-title">
       <header className="notes-header">
         <div>
-          <span className="notes-eyebrow">
+          <span className="notes-eyebrow fh-eyebrow">
             PERSONAL WORKSPACE
           </span>
 
-          <h1>Your thoughts.</h1>
+          <h1 id="notes-title" className="fh-page-title">Your thoughts.</h1>
           <p>A little space for every idea.</p>
         </div>
 
@@ -85,7 +85,7 @@ export default function Notes() {
             }
           />
 
-          <div className="notes-list">
+          <div className="notes-list" role="region" aria-label="Notes list" tabIndex={0}>
             {filteredNotes.map((note) => (
               <button
                 key={note.id}
@@ -187,7 +187,7 @@ export default function Notes() {
             </>
           ) : (
             <div className="note-empty-state">
-              <h2>A blank page awaits.</h2>
+              <h2 className="fh-section-title">A blank page awaits.</h2>
 
               <p>
                 Capture an idea, a reminder,

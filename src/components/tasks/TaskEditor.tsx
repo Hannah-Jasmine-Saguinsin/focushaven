@@ -49,7 +49,7 @@ export default function TaskEditor({ task, onSave, onDelete, onClose }: TaskEdit
     <dialog ref={dialog} className="task-editor" aria-labelledby="task-editor-title" onClose={onClose}>
       <form onSubmit={save}>
         <header className="task-editor-header">
-          <h2 id="task-editor-title">{task ? "Edit task" : "New task"}</h2>
+          <h2 id="task-editor-title" className="fh-section-title">{task ? "Edit task" : "New task"}</h2>
           <button
             type="button"
             className="task-editor-close"

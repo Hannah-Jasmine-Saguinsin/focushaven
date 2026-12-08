@@ -2,6 +2,7 @@ import { audioEngine } from "../../audio/audioEngine";
 import { soundTypes, useAudioStore } from "../../stores/audioStore";
 import { useNotesStore } from "../../stores/notesStore";
 import { defaultPreferences, qualityDpr, usePreferencesStore } from "../../stores/preferencesStore";
+import { atmospheres, defaultAppearance, themes } from "../../lib/appearance";
 import { useRoomStore } from "../../stores/roomStore";
 import { taskPriorities, useTasksStore } from "../../stores/tasksStore";
 import { cycleLimits, durationLimits, hasStartedSession, useTimerStore } from "../../stores/timerStore";
@@ -200,13 +201,18 @@ const legacyRoom = adapter("focushaven-room", useRoomStore,
     wallColor: color, floorColor: color, chairColor: color, furnitureColor: color, lampOn: isBoolean,
   }));
 const preferences = adapter("focushaven-preferences", usePreferencesStore,
-  ({ autoBreak, autoFocus, completionSound, notifications, quality, shadows, reducedMotion }) => ({
-    autoBreak, autoFocus, completionSound, notifications, quality, shadows, reducedMotion,
+  ({ autoBreak, autoFocus, completionSound, notifications, quality, shadows, reducedMotion, appearance }) => ({
+    autoBreak, autoFocus, completionSound, notifications, quality, shadows, reducedMotion, appearance,
   }),
   (value) => matches(value, {
     autoBreak: isBoolean, autoFocus: isBoolean, completionSound: isBoolean,
     notifications: isBoolean, quality: oneOf(Object.keys(qualityDpr)), shadows: isBoolean,
     reducedMotion: isBoolean,
+    appearance: (value) => matches(value, {
+      atmosphere: oneOf(Object.keys(atmospheres)),
+      theme: oneOf(Object.keys(themes)),
+      customAccent: nullable(color),
+    }),
   }),
   () => defaultPreferences);
 
@@ -255,7 +261,7 @@ function applyChanges(selected: Adapter[], data: RecordValue, operation: Operati
 
 export function exportBackup() {
   const data = Object.fromEntries(adapters.map((entry) => [entry.key, entry.read()]));
-  const backup = { format: "focushaven", version: 1, exportedAt: new Date().toISOString(), data };
+  const backup = { format: "focushaven", version: 2, exportedAt: new Date().toISOString(), data };
   const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
@@ -273,14 +279,21 @@ export async function importBackup(file: File) {
   let backup: unknown;
   try { backup = JSON.parse(await file.text()); }
   catch { throw Error("Could not read a valid JSON backup."); }
-  if (!isRecord(backup) || backup.format !== "focushaven" || backup.version !== 1) {
+  if (!isRecord(backup) || backup.format !== "focushaven" || (backup.version !== 1 && backup.version !== 2)) {
     throw Error("Unsupported backup format.");
   }
-  const { data } = backup;
   if (!matches(backup, {
-    format: oneOf(["focushaven"]), version: (value) => value === 1,
+    format: oneOf(["focushaven"]), version: (value) => value === 1 || value === 2,
     exportedAt: timestamp, data: isRecord,
-  }) || !matches(data, Object.fromEntries(adapters.map(({ key, validate }) => [key, validate]))) || !isRecord(data)) {
+  }) || !isRecord(backup.data)) {
+    throw Error("Backup contains invalid or missing data.");
+  }
+  const data = backup.data;
+  const savedPreferences = data[preferences.key];
+  if (backup.version === 1 && isRecord(savedPreferences) && !Object.hasOwn(savedPreferences, "appearance")) {
+    data[preferences.key] = { ...savedPreferences, appearance: defaultAppearance };
+  }
+  if (!matches(data, Object.fromEntries(adapters.map(({ key, validate }) => [key, validate])))) {
     throw Error("Backup contains invalid or missing data.");
   }
   applyChanges(adapters, data, "import");

@@ -2,8 +2,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #80674f;
-  font-size: 11px;
+  color: var(--fh-muted);
+  font-size: var(--fh-caption);
   white-space: nowrap;
 }
 

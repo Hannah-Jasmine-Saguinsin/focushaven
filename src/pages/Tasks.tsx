@@ -82,10 +82,10 @@ export default function Tasks() {
   }
 
   return (
-    <section className="tasks-page" aria-labelledby="tasks-title">
+    <section className="tasks-page fh-page fh-scroll" tabIndex={0} aria-labelledby="tasks-title">
       <header className="tasks-heading">
-        <span className="tasks-eyebrow">PERSONAL WORKSPACE</span>
-        <h1 id="tasks-title">Small steps, big things.</h1>
+        <span className="tasks-eyebrow fh-eyebrow">PERSONAL WORKSPACE</span>
+        <h1 id="tasks-title" className="fh-page-title">Small steps, big things.</h1>
         <p>Make progress at your own pace.</p>
       </header>
 

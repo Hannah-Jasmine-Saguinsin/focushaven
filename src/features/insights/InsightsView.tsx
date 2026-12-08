@@ -68,10 +68,10 @@ export default function InsightsView({
   ];
 
   return (
-    <section className="ins-page">
+    <section className="ins-page fh-page fh-scroll" tabIndex={0} aria-labelledby="insights-title">
       <header className="ins-header">
-        <div className="ins-eyebrow">YOUR FOCUS JOURNEY</div>
-        <h1>Look how far you've grown.</h1>
+        <div className="ins-eyebrow fh-eyebrow">YOUR FOCUS JOURNEY</div>
+        <h1 id="insights-title" className="fh-page-title">Look how far you've grown.</h1>
         <p>Every little moment of focus counts.</p>
       </header>
 
@@ -107,27 +107,27 @@ export default function InsightsView({
 
       <div className="ins-layout">
         <article className="ins-glass ins-panel">
-          <h2>Focus rhythm.</h2>
+          <h2 id="rhythm-title" className="fh-section-title">Focus rhythm.</h2>
           <p>Time spent in focus sessions · minutes</p>
-          <div className="ins-chart-scroll">
+          <div className="ins-chart-scroll" role="region" aria-labelledby="rhythm-title" tabIndex={0}>
             <svg
               className="ins-chart"
               viewBox={`0 0 ${width} 210`}
-              style={{ minWidth: width > 650 ? width : undefined }}
+              style={{ minWidth: width }}
               role="img"
               aria-label={`Focus activity: ${bars.map(({ label, minutes }) => `${label}: ${minutes} minutes`).join(", ")}`}
             >
               <defs>
                 <linearGradient id="ins-gold" x1="0" y1="0" x2="0" y2="1">
-                  <stop stopColor="#E7C47E" />
-                  <stop offset="1" stopColor="#C29A5D" />
+                  <stop stopColor="var(--fh-accent-soft)" />
+                  <stop offset="1" stopColor="var(--fh-chart)" />
                 </linearGradient>
               </defs>
               {[0, 1, 2, 3, 4].map((index) => (
                 <g key={index}>
                   <line
                     x1="42" x2={width - 10} y1={16 + index * 40} y2={16 + index * 40}
-                    stroke="#B89A70" strokeOpacity=".28" strokeDasharray="3 5"
+                    stroke="var(--fh-line)" strokeDasharray="3 5"
                   />
                   <text x="34" y={20 + index * 40} textAnchor="end">
                     {Math.round(max * (4 - index) / 4)}
@@ -157,7 +157,7 @@ export default function InsightsView({
         </article>
 
         <article className="ins-glass ins-panel">
-          <h2>Your focus garden.</h2>
+          <h2 className="fh-section-title">Your focus garden.</h2>
           <p>Good things grow with time.</p>
           <div className="ins-garden">
             {milestones.map(({ id, name, desc, value, target }) => {
@@ -187,7 +187,7 @@ export default function InsightsView({
         </article>
 
         <article className="ins-glass ins-panel">
-          <h2>A season of focus.</h2>
+          <h2 className="fh-section-title">A season of focus.</h2>
           <p>Your activity over the last 12 calendar weeks, including this week.</p>
           <div className="ins-calendar-wrap">
             <div className="ins-calendar-labels">
@@ -227,7 +227,7 @@ export default function InsightsView({
         <article className="ins-glass ins-panel">
           <div className="ins-history-head">
             <div>
-              <h2>Moments of focus.</h2>
+              <h2 className="fh-section-title">Moments of focus.</h2>
               <p>Your completed sessions.</p>
             </div>
             <button type="button" className="ins-pill" disabled={!history.length} onClick={() => exportCSV(history)}>

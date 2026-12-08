@@ -54,11 +54,11 @@ export default function AmbientMixer() {
 
   return (
     <section className="ambient-mixer">
-      <div className="audio-eyebrow">
+      <div className="audio-eyebrow fh-eyebrow">
         AMBIENT STUDIO
       </div>
 
-      <h2>Soundscape.</h2>
+      <h2 className="fh-section-title">Soundscape.</h2>
       <p>A little atmosphere for your focus.</p>
 
       <div className="audio-status-row">

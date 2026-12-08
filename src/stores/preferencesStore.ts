@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { defaultAppearance, normalizeAppearance } from "../lib/appearance";
 
 export const qualityDpr = {
   Low: [1, 1],
@@ -17,6 +18,7 @@ export const defaultPreferences = {
   quality: "Balanced" as Quality,
   shadows: true,
   reducedMotion: false,
+  appearance: defaultAppearance,
 };
 
 export type Preferences = typeof defaultPreferences;
@@ -28,8 +30,16 @@ export const usePreferencesStore = create<PreferencesState>()(
   persist(
     (set) => ({
       ...defaultPreferences,
-      setPreference: (key, value) => set((state) => ({ ...state, [key]: value })),
+      setPreference: (key, value) => set(key === "appearance"
+        ? { appearance: normalizeAppearance(value) }
+        : { [key]: value }),
     }),
-    { name: "focushaven-preferences" },
+    {
+      name: "focushaven-preferences",
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<Preferences> | undefined;
+        return { ...current, ...saved, appearance: normalizeAppearance(saved?.appearance) };
+      },
+    },
   ),
 );

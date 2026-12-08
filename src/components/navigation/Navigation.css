@@ -24,10 +24,10 @@
 }
 
 .brand-name {
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 25px;
+  font-family: var(--font-primary);
+  font-size: var(--fh-brand);
   font-weight: 700;
-  color: #624832;
+  color: var(--fh-text);
   text-decoration: none;
 }
 
@@ -46,7 +46,7 @@
   gap: 5px;
   min-width: 48px;
   text-decoration: none;
-  color: var(--color-text-muted);
+  color: var(--fh-muted);
 }
 
 .nav-icon {
@@ -56,12 +56,18 @@
 }
 
 .navigation .nav-item.active {
-  color: var(--color-cocoa);
+  color: var(--fh-text);
+}
+
+.nav-item.active .nav-label {
+  text-decoration: underline;
+  text-decoration-color: var(--fh-accent-edge);
+  text-underline-offset: .3em;
 }
 
 .nav-label {
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 12px;
+  font-family: var(--font-primary);
+  font-size: var(--fh-caption);
 }
 
 @media (max-width: 900px) {

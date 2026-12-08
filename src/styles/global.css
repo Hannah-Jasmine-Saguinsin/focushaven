@@ -17,11 +17,10 @@ body,
 
 body {
   display: block;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  color: #624832;
-  background: #fff8e9;
+  font-family: var(--font-primary);
+  font-size: var(--fh-body);
+  color: var(--fh-text);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
 }
 
 #root {
@@ -30,8 +29,7 @@ body {
   isolation: isolate;
 }
 
-a,
-a:visited {
+a {
   color: inherit;
   text-decoration: none;
 }
@@ -41,6 +39,7 @@ input,
 textarea,
 select {
   font: inherit;
+  color: inherit;
 }
 
 button {
@@ -57,12 +56,15 @@ canvas {
 }
 
 button:focus-visible,
-a:focus-visible {
-  outline: 2px solid #624832;
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--fh-text);
   outline-offset: 5px;
 }
 
 ::selection {
-  background: #f8e3a5;
-  color: #624832;
+  background: var(--fh-accent-soft);
+  color: var(--fh-on-accent);
 }

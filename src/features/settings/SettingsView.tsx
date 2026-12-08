@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { qualityDpr, type Preferences, type Quality } from "../../stores/preferencesStore";
 import { cycleLimits, durationLimits, type TimerMode } from "../../stores/timerStore";
 import { exportBackup, importBackup, resetData } from "./backup";
+import AppearanceSettings from "./AppearanceSettings";
 import "./settings.css";
 
-const sections = ["Timer", "Sound & alerts", "Display", "Data", "About"] as const;
+const sections = ["Timer", "Sound & alerts", "Display", "Appearance", "Data", "About"] as const;
 const qualityLevels = Object.keys(qualityDpr) as Quality[];
 const timerFields = [
   { key: "focus", label: "Focus duration", unit: "min", ...durationLimits },
@@ -20,7 +21,7 @@ type Confirmation =
   | { kind: "import"; file: File }
   | { kind: "preferences" }
   | { kind: "delete" };
-type ToggleKey = Exclude<keyof Preferences, "quality">;
+type ToggleKey = Exclude<keyof Preferences, "quality" | "appearance">;
 
 type Props = {
   timer: TimerConfig;
@@ -153,9 +154,9 @@ export default function SettingsView(p: Props) {
   }
 
   return (
-    <section className="fh-settings" aria-labelledby="fh-settings-title">
+    <section className="fh-settings fh-page fh-scroll" tabIndex={0} aria-labelledby="fh-settings-title">
       <header className="fh-settings-header">
-        <h1 id="fh-settings-title">Settings</h1>
+        <h1 id="fh-settings-title" className="fh-page-title">Settings</h1>
       </header>
       <div className="fh-settings-panel">
         <nav aria-label="Settings sections" className="fh-settings-nav">
@@ -172,7 +173,7 @@ export default function SettingsView(p: Props) {
           ))}
         </nav>
         <div className="fh-settings-content" aria-labelledby="fh-settings-section" role="region">
-          <h2 id="fh-settings-section">{section}</h2>
+          <h2 id="fh-settings-section" className="fh-section-title">{section}</h2>
           {section === "Timer" && <>
             {timerFields.map(({ key, label, unit, min, max }) => (
               <Row key={key} label={label}>
@@ -222,6 +223,8 @@ export default function SettingsView(p: Props) {
             <Row label="Room appearance"><Link className="fh-settings-button" to="/studio">Open Studio</Link></Row>
             <Row label="Clock appearance"><Link className="fh-settings-button" to="/">Open Focus</Link></Row>
           </>}
+          {section === "Appearance" && <AppearanceSettings value={p.preferences.appearance}
+            onChange={(appearance) => p.setPreference("appearance", appearance)} />}
           {section === "Data" && <>
             <Row label="Export backup" detail="Save your notes, tasks, sessions and preferences.">
               <button type="button" className="fh-settings-button" disabled={busy} onClick={() => void run(() => {
@@ -268,7 +271,7 @@ export default function SettingsView(p: Props) {
           if (!busy) closeConfirmation();
         }}
       >
-        <h2 id="fh-settings-dialog-title">{confirmation && confirmationTitles[confirmation.kind]}</h2>
+        <h2 id="fh-settings-dialog-title" className="fh-section-title">{confirmation && confirmationTitles[confirmation.kind]}</h2>
         <p id="fh-settings-dialog-detail">{confirmation?.kind === "preferences"
           ? "Your notes, tasks, session history and achievements will stay saved."
           : "Export a backup first if you want to keep your current data."}</p>

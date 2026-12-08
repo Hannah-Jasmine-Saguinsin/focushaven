@@ -1,5 +1,6 @@
 import { Suspense, type Ref } from "react";
 import { RoundedBox, Text } from "@react-three/drei";
+import labelFont from "@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-500-normal.woff?url";
 import type { Group } from "three";
 
 import ClockButton from "./ClockButton";
@@ -136,6 +137,7 @@ export default function Clock({ readOnly = false, modelRef, canActivate }: {
 
       <Suspense fallback={null}>
         <Text
+          font={labelFont}
           position={[0, 0.98, 0.57]}
           fontSize={0.11}
           color="#94734e"
