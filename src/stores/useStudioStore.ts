@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { localPersistence } from "./localPersistence";
 import { useRoomStore } from "./roomStore";
 
 export type Lighting = "Daylight" | "Evening" | "Night";
@@ -157,6 +158,7 @@ export const useStudioStore = create<StudioState>()(
     }),
     {
       name: "focushaven-studio-v1",
+      storage: localPersistence("studio", 1),
       version: 1,
       partialize: ({ room, lampOn, clock }) => ({ room, lampOn, clock }),
       merge: (persisted, current) => {

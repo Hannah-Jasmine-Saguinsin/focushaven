@@ -463,6 +463,7 @@
   }
   .studio-heading {
     align-items: flex-start;
+    flex-wrap: wrap;
   }
   .studio-panel {
     padding: 16px;

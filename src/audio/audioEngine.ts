@@ -6,6 +6,7 @@ import {
 interface AudioChannel {
   source: AudioBufferSourceNode;
   gain: GainNode;
+  stopTimer?: number;
 }
 
 class AudioEngine {
@@ -62,7 +63,7 @@ class AudioEngine {
   }
 
   lock() {
-    this.stopAll();
+    this.stopAll(true);
     const { context, master } = this;
     this.context = null;
     this.master = null;
@@ -74,7 +75,10 @@ class AudioEngine {
   play(type: SoundType, volume: number) {
     if (!this.context || !this.master || this.context.state !== "running") return;
 
-    if (this.channels.has(type)) {
+    const channel = this.channels.get(type);
+    if (channel) {
+      window.clearTimeout(channel.stopTimer);
+      channel.stopTimer = undefined;
       this.setVolume(type, volume);
       return;
     }
@@ -135,21 +139,29 @@ class AudioEngine {
     );
   }
 
-  stop(type: SoundType) {
+  stop(type: SoundType, immediate = false) {
     const channel = this.channels.get(type);
 
     if (!channel) return;
 
-    channel.source.stop();
-    channel.source.disconnect();
-    channel.gain.disconnect();
-
-    this.channels.delete(type);
+    const dispose = () => {
+      channel.source.stop();
+      channel.source.disconnect();
+      channel.gain.disconnect();
+      this.channels.delete(type);
+    };
+    if (immediate || !this.context || this.context.state !== "running") {
+      window.clearTimeout(channel.stopTimer);
+      dispose();
+    } else if (channel.stopTimer === undefined) {
+      channel.gain.gain.setTargetAtTime(0, this.context.currentTime, .01);
+      channel.stopTimer = window.setTimeout(dispose, 60);
+    }
   }
 
-  stopAll() {
+  stopAll(immediate = false) {
     for (const type of this.channels.keys()) {
-      this.stop(type);
+      this.stop(type, immediate);
     }
   }
 }

@@ -8,6 +8,7 @@ import ClockCustomizer from "./ClockCustomizer";
 import { CameraToolbar } from "../CameraToolbar";
 import TaskProgress from "../tasks/TaskProgress";
 import { useTasksStore } from "../../stores/tasksStore";
+import { useLocalDay } from "../../hooks/useLocalDay";
 
 import {
   durationLimits,
@@ -33,6 +34,7 @@ export default function PomodoroTimer() {
   const [showSettings, setShowSettings] =
     useState(false);
   const [animatedSessionId, setAnimatedSessionId] = useState<string>();
+  const [clockUnavailable, setClockUnavailable] = useState(false);
   const view = useRef<TimerView>(null);
   const customizeButton = useRef<HTMLButtonElement>(null);
   const gesture = useRef({ pointers: new Set<number>(), x: 0, y: 0, blocked: false, lastWheel: -Infinity });
@@ -57,7 +59,7 @@ export default function PomodoroTimer() {
     ? sessions.filter((session) => session.mode === "focus" && session.taskId === activeTask.id).length
     : 0;
 
-  const today = new Date().toDateString();
+  const today = useLocalDay();
 
   const focusSessionsToday = sessions.filter(
     (session) =>
@@ -130,7 +132,7 @@ export default function PomodoroTimer() {
         className="clock-viewport"
         tabIndex={0}
         role="group"
-        aria-label="3D clock controls"
+        aria-label="Clock controls"
         aria-describedby="clock-keyboard-help"
         aria-keyshortcuts="Enter Space R"
         onKeyDown={(event) => {
@@ -158,6 +160,7 @@ export default function PomodoroTimer() {
       >
         <TimerScene
           viewRef={view}
+          onUnavailable={setClockUnavailable}
           canActivate={() => {
             const state = gesture.current;
             return !state.blocked && state.pointers.size === 0 && performance.now() - state.lastWheel > 140;
@@ -167,9 +170,9 @@ export default function PomodoroTimer() {
       <span className="clock-time-accessible" id="clock-keyboard-help">
         Press Enter or Space to start, pause, or resume. Press R to reset the timer.
       </span>
-      <span className="clock-time-accessible" role="timer" aria-label="Time remaining">
+      {!clockUnavailable && <span className="clock-time-accessible" role="timer" aria-label="Time remaining">
         {formatClock(remaining)}
-      </span>
+      </span>}
 
       <div className="clock-toolbar">
         <button
@@ -182,14 +185,14 @@ export default function PomodoroTimer() {
         >
           Customize
         </button>
-        <CameraToolbar
+        {!clockUnavailable && <CameraToolbar
           label="Clock camera"
           onCamera={(action) => {
             if (action === "out") view.current?.zoomOut();
             else if (action === "in") view.current?.zoomIn();
             else view.current?.reset();
           }}
-        />
+        />}
       </div>
 
       <div className="session-progress">

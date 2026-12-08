@@ -11,6 +11,8 @@ import Clock from "./timer/Clock";
 import Lighting from "./Lighting";
 import { qualityDpr, usePreferencesStore } from "../stores/preferencesStore";
 import { useReducedMotion } from "../hooks/useReducedMotion";
+import ClockFallback from "../components/timer/ClockFallback";
+import SceneGuard from "./SceneGuard";
 
 export interface TimerView {
   zoomIn: () => void;
@@ -111,43 +113,46 @@ function ClockOrbit({ viewRef, modelRef }: { viewRef?: Ref<TimerView>; modelRef:
   );
 }
 
-export default function TimerScene({ readOnly = false, viewRef, canActivate }: {
+export default function TimerScene({ readOnly = false, viewRef, canActivate, onUnavailable }: {
   readOnly?: boolean;
   viewRef?: Ref<TimerView>;
   canActivate?: () => boolean;
+  onUnavailable?: (unavailable: boolean) => void;
 }) {
   const modelRef = useRef<Group>(null);
   const quality = usePreferencesStore((state) => state.quality);
   const shadows = usePreferencesStore((state) => state.shadows);
 
   return (
-    <Canvas
-      shadows={shadows}
-      orthographic
-      dpr={qualityDpr[quality]}
-      frameloop="demand"
-      camera={clockCamera}
-      gl={{
-        antialias: true,
-        alpha: true,
-      }}
-    >
-      <Lighting />
+    <SceneGuard fallback={<ClockFallback readOnly={readOnly} />} onUnavailable={onUnavailable}>
+      <Canvas
+        shadows={shadows ? "percentage" : false}
+        orthographic
+        dpr={qualityDpr[quality]}
+        frameloop="demand"
+        camera={clockCamera}
+        gl={{
+          antialias: true,
+          alpha: true,
+        }}
+      >
+        <Lighting />
 
-      <Clock readOnly={readOnly} modelRef={modelRef} canActivate={canActivate} />
+        <Clock readOnly={readOnly} modelRef={modelRef} canActivate={canActivate} />
 
-      {shadows && <ContactShadows
-        position={[0, -0.03, 0]}
-        opacity={0.31}
-        scale={7}
-        blur={3.6}
-        far={4}
-        resolution={quality === "Low" ? 128 : 256}
-        frames={1}
-        color="#826345"
-      />}
+        {shadows && <ContactShadows
+          position={[0, -0.03, 0]}
+          opacity={0.31}
+          scale={7}
+          blur={3.6}
+          far={4}
+          resolution={quality === "Low" ? 128 : 256}
+          frames={1}
+          color="#826345"
+        />}
 
-      <ClockOrbit viewRef={viewRef} modelRef={modelRef} />
-    </Canvas>
+        <ClockOrbit viewRef={viewRef} modelRef={modelRef} />
+      </Canvas>
+    </SceneGuard>
   );
 }

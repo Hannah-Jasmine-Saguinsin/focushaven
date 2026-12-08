@@ -29,12 +29,6 @@
   color: var(--fh-text);
   max-height: min(55svh, 480px);
   overflow-y: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.clock-customizer::-webkit-scrollbar {
-  display: none;
 }
 
 .clock-customizer header {

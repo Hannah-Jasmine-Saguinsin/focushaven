@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { localPersistence } from "./localPersistence";
 
 export interface Note {
   id: string;
@@ -81,6 +82,7 @@ export const useNotesStore = create<NotesState>()(
 
     {
       name: "focushaven-notes",
+      storage: localPersistence("notes"),
     }
   )
 );

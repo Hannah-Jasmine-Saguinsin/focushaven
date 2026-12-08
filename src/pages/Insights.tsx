@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useLocalDay } from "../hooks/useLocalDay";
 import InsightsView from "../features/insights/InsightsView";
 import { useTasksStore } from "../stores/tasksStore";
 import { useTimerStore } from "../stores/timerStore";
@@ -8,30 +9,7 @@ export default function Insights() {
   const unlocked = useTimerStore((state) => state.unlockedMilestones);
   const unlock = useTimerStore((state) => state.unlockMilestones);
   const tasks = useTasksStore((state) => state.tasks);
-  const [, refreshDate] = useState(0);
-
-  useEffect(() => {
-    let timeout: number;
-
-    function scheduleMidnight() {
-      const now = new Date();
-      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-      timeout = window.setTimeout(updateDate, midnight.getTime() - now.getTime());
-    }
-
-    function updateDate() {
-      window.clearTimeout(timeout);
-      refreshDate((value) => value + 1);
-      scheduleMidnight();
-    }
-
-    scheduleMidnight();
-    window.addEventListener("focus", updateDate);
-    return () => {
-      window.removeEventListener("focus", updateDate);
-      window.clearTimeout(timeout);
-    };
-  }, []);
+  useLocalDay();
 
   const focusSessions = useMemo(
     () => sessions.flatMap((session) => session.mode === "focus" ? [{

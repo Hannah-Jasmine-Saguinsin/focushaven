@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import {
   HashRouter,
   Routes,
@@ -18,35 +18,27 @@ import { useAudioEngine } from "./hooks/useAudioEngine";
 import { useReducedMotion } from "./hooks/useReducedMotion";
 import { usePreferencesStore } from "./stores/preferencesStore";
 import { applyAppearance } from "./lib/appearance";
+import { storageHasIssues, subscribeToStorageIssues } from "./stores/localPersistence";
 
 import "./App.css";
 
 export default function App() {
   const reducedMotion = useReducedMotion();
   const appearance = usePreferencesStore((state) => state.appearance);
+  const storageIssue = useSyncExternalStore(subscribeToStorageIssues, storageHasIssues);
   useTimerEngine();
   useAudioEngine();
 
   useLayoutEffect(() => applyAppearance(appearance), [appearance]);
-
-  useEffect(() => {
-    if (!import.meta.env.PROD) return;
-    function handleContextMenu(event: MouseEvent) {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (target.closest('input, textarea, [contenteditable]:not([contenteditable="false"]), [data-allow-context-menu]')) return;
-      if (target instanceof HTMLElement && target.isContentEditable) return;
-      event.preventDefault();
-    }
-    document.addEventListener("contextmenu", handleContextMenu);
-    return () => document.removeEventListener("contextmenu", handleContextMenu);
-  }, []);
 
   return (
     <HashRouter>
       <div className="app" data-reduced-motion={reducedMotion || undefined}>
         <div className="interface">
           <Navigation />
+          {storageIssue && <p className="storage-warning" role="status">
+            Some local data could not be read or saved. New edits may only be available in this tab.
+          </p>}
 
           <main className="main-content">
             <Routes>

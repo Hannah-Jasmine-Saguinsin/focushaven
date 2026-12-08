@@ -371,3 +371,10 @@
     0 3px 6px #62483212,
     inset 0 2px 2px #ffffff55;
 }
+
+.ambient-mixer .audio-error { color: var(--fh-danger-text); }
+.audio-power:disabled { opacity: .65; cursor: wait; }
+
+@media (pointer: coarse) {
+  .audio-close { width: 44px; }
+}

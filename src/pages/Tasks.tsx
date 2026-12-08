@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useLocalDay } from "../hooks/useLocalDay";
 import TaskEditor from "../components/tasks/TaskEditor";
 import TaskProgress from "../components/tasks/TaskProgress";
 import { useTasksStore, type Task, type TaskDetails } from "../stores/tasksStore";
@@ -27,17 +28,7 @@ export default function Tasks() {
   const sessions = useTimerStore((state) => state.sessions);
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [editor, setEditor] = useState<{ task: Task | null } | null>(null);
-  const [today, setToday] = useState(() => new Date().toDateString());
-
-  useEffect(() => {
-    const midnight = new Date();
-    midnight.setHours(24, 0, 0, 0);
-    const timeout = window.setTimeout(
-      () => setToday(new Date().toDateString()),
-      midnight.getTime() - Date.now()
-    );
-    return () => window.clearTimeout(timeout);
-  }, [today]);
+  const today = useLocalDay();
 
   const { completedByTask, pomodorosToday, minutesToday } = useMemo(() => {
     const completedByTask = new Map<string, number>();

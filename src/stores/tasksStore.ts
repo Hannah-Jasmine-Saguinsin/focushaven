@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { localPersistence } from "./localPersistence";
 
 export const taskPriorities = ["Low", "Medium", "High"] as const;
 
@@ -74,6 +75,6 @@ export const useTasksStore = create<TasksState>()(
             : state;
         }),
     }),
-    { name: "focushaven-tasks" }
+    { name: "focushaven-tasks", storage: localPersistence("tasks") }
   )
 );

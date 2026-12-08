@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { localPersistence } from "./localPersistence";
 import { useTasksStore } from "./tasksStore";
 import { usePreferencesStore } from "./preferencesStore";
 
@@ -240,6 +241,7 @@ export const useTimerStore = create<TimerState>()(
 
     {
       name: "focushaven-timer",
+      storage: localPersistence("timer"),
       merge: (persisted, current) => {
         const saved = persisted as Partial<TimerState> | undefined;
         const seen = new Set<string>();

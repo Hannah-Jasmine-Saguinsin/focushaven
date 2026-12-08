@@ -52,6 +52,26 @@
 
 .room-interaction-hint:empty { display: none; }
 
+.room-interactive-stage[data-unavailable="true"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: auto;
+  min-height: 220px;
+  gap: var(--space-sm);
+}
+
+.room-interactive-stage[data-unavailable="true"] > .scene-guard {
+  height: auto;
+  min-height: 36px;
+}
+
+.room-interactive-stage[data-unavailable="true"] .room-interaction-hint {
+  position: static;
+  align-self: center;
+  transform: none;
+}
+
 .room-interactive-stage + .camera-toolbar {
   padding: 4px 12px 10px;
 }

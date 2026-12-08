@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { audioEngine } from "../../audio/audioEngine";
 
 import {
@@ -27,11 +28,13 @@ const labels = {
 };
 
 export default function AmbientMixer() {
+  const [starting, setStarting] = useState(false);
   const {
     volumes,
     masterVolume,
     muted,
     enabled,
+    playbackError,
     setEnabled,
     setVolume,
     setMasterVolume,
@@ -45,10 +48,14 @@ export default function AmbientMixer() {
       return;
     }
 
+    setStarting(true);
     try {
       if (await audioEngine.initialize()) setEnabled(true);
-    } catch (error) {
-      console.error(error);
+      else setEnabled(false, "Audio could not start. Select Enable audio to try again.");
+    } catch {
+      setEnabled(false, "Audio is unavailable. Check your browser’s audio permissions and try again.");
+    } finally {
+      setStarting(false);
     }
   }
 
@@ -72,11 +79,14 @@ export default function AmbientMixer() {
 
         <button
           className="audio-power"
+          type="button"
+          disabled={starting}
           onClick={toggleAudio}
         >
-          {enabled ? "Pause" : "Enable audio"}
+          {starting ? "Starting…" : enabled ? "Pause" : "Enable audio"}
         </button>
       </div>
+      {playbackError && <p className="audio-error" role="status">{playbackError}</p>}
 
       {soundTypes.map((type) => (
         <label

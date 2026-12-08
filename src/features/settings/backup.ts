@@ -4,6 +4,7 @@ import { useNotesStore } from "../../stores/notesStore";
 import { defaultPreferences, qualityDpr, usePreferencesStore } from "../../stores/preferencesStore";
 import { atmospheres, defaultAppearance, themes } from "../../lib/appearance";
 import { useRoomStore } from "../../stores/roomStore";
+import { protectStorageEntry, withStorageRecovery } from "../../stores/localPersistence";
 import { taskPriorities, useTasksStore } from "../../stores/tasksStore";
 import { cycleLimits, durationLimits, hasStartedSession, useTimerStore } from "../../stores/timerStore";
 import { chairColors, DEFAULT_CLOCK, defaultRoom, lightingProfiles, useStudioStore } from "../../stores/useStudioStore";
@@ -119,7 +120,7 @@ function adapter<State, Saved extends Partial<State>>(
       if (!options) throw Error("Local storage is unavailable.");
       return {
         apply() {
-          store.setState(patch(value, operation));
+          withStorageRecovery(() => store.setState(patch(value, operation)));
           const state = store.getState();
           const expected = JSON.stringify({
             state: options.partialize ? options.partialize(state) : state,
@@ -139,6 +140,7 @@ function adapter<State, Saved extends Partial<State>>(
             else storage.setItem(key, original);
           }
           if (storage.getItem(key) !== original) throw Error("Could not restore local data.");
+          protectStorageEntry(key);
         },
       };
     },
@@ -180,7 +182,7 @@ const audio = adapter("focushaven-audio", useAudioStore,
     masterVolume: volume, muted: isBoolean,
   }),
   undefined,
-  (saved, operation) => operation === "preferences" ? saved : { ...saved, enabled: false });
+  (saved, operation) => operation === "preferences" ? saved : { ...saved, enabled: false, playbackError: null });
 const studio = adapter("focushaven-studio-v1", useStudioStore, ({ room, clock, lampOn }) => ({ room, clock, lampOn }),
   (value) => matches(value, {
     room: (value) => matches(value, {

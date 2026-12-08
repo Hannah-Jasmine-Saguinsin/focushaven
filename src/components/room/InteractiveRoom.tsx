@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import RoomScene from "../../scenes/RoomScene";
+import SceneGuard from "../../scenes/SceneGuard";
 import { useStudioStore } from "../../stores/useStudioStore";
 import type { CameraCommand } from "./RoomCameraControls";
 import { CameraToolbar } from "../CameraToolbar";
@@ -7,6 +8,7 @@ import { cycleLighting, roomActionLabels, runRoomAction, type RoomAction, type R
 import "./InteractiveRoom.css";
 
 type FocusActions = Pick<RoomActionPorts, "openNotes" | "openTasks" | "startOrResumeFocus" | "requestShortBreak">;
+const sceneOnlyActions: RoomAction[] = ["plant", "monitor", "mug"];
 
 export default function InteractiveRoom({ focusActions }: { focusActions?: FocusActions }) {
   const decor = useStudioStore((state) => state.room.decor);
@@ -16,6 +18,7 @@ export default function InteractiveRoom({ focusActions }: { focusActions?: Focus
   const [focused, setFocused] = useState<RoomAction | null>(null);
   const [message, setMessage] = useState("");
   const [plantPulse, setPlantPulse] = useState(0);
+  const [roomUnavailable, setRoomUnavailable] = useState(false);
   const messageTimeout = useRef<number | undefined>(undefined);
   const lastWheel = useRef(-Infinity);
   const gesture = useRef({ pointers: new Set<number>(), x: 0, y: 0, blocked: false });
@@ -81,6 +84,7 @@ export default function InteractiveRoom({ focusActions }: { focusActions?: Focus
     <>
       <div
         className="room-interactive-stage"
+        data-unavailable={roomUnavailable || undefined}
         data-hotspot={Boolean(hoveredObject)}
         onPointerDownCapture={pointerDown}
         onPointerMoveCapture={pointerMove}
@@ -97,47 +101,53 @@ export default function InteractiveRoom({ focusActions }: { focusActions?: Focus
           setHovered(null);
         }}
       >
-        <RoomScene
-          cameraCommand={command}
-          available={available}
-          onAction={onAction}
-          onHover={(id) => {
-            const state = gesture.current;
-            if (!id || !state.blocked || state.pointers.size === 0) setHovered(id);
-          }}
-          canClick={() => !gesture.current.blocked && performance.now() - lastWheel.current > 140}
-          onCameraChange={() => {
-            if (gesture.current.pointers.size > 0) {
-              gesture.current.blocked = true;
-              setHovered(null);
-            }
-          }}
-          plantPulse={plantPulse}
-        />
-        {available.map((id) => (
-          <button
-            key={id}
-            type="button"
-            className="room-keyboard-object"
-            onFocus={() => {
-              setMessage("");
-              setHovered(null);
-              setFocused(id);
+        <SceneGuard onUnavailable={setRoomUnavailable} fallback={<div className="scene-fallback">
+          <p role="status">3D room is unavailable.</p>
+        </div>}>
+          <RoomScene
+            cameraCommand={command}
+            available={available}
+            onAction={onAction}
+            onHover={(id) => {
+              const state = gesture.current;
+              if (!id || !state.blocked || state.pointers.size === 0) setHovered(id);
             }}
-            onBlur={() => setFocused(null)}
-            onClick={() => onAction(id)}
-          >
-            {roomActionLabels[id]}
-          </button>
-        ))}
+            canClick={() => !gesture.current.blocked && performance.now() - lastWheel.current > 140}
+            onCameraChange={() => {
+              if (gesture.current.pointers.size > 0) {
+                gesture.current.blocked = true;
+                setHovered(null);
+              }
+            }}
+            plantPulse={plantPulse}
+          />
+        </SceneGuard>
+        <div className={roomUnavailable ? "room-fallback-controls scene-fallback-actions" : undefined}>
+          {available.filter((id) => !roomUnavailable || !sceneOnlyActions.includes(id)).map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={roomUnavailable ? "mode-button" : "room-keyboard-object"}
+              onFocus={() => {
+                setMessage("");
+                setHovered(null);
+                setFocused(id);
+              }}
+              onBlur={() => setFocused(null)}
+              onClick={() => onAction(id)}
+            >
+              {roomActionLabels[id]}
+            </button>
+          ))}
+        </div>
         <div className="room-interaction-hint" role="status">
           {message || (tooltipObject ? roomActionLabels[tooltipObject] : "")}
         </div>
       </div>
-      <CameraToolbar
+      {!roomUnavailable && <CameraToolbar
         label="Room camera"
         onCamera={(action) => setCommand((previous) => ({ action, seq: (previous?.seq ?? 0) + 1 }))}
-      />
+      />}
     </>
   );
 }

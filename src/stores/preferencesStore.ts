@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { localPersistence } from "./localPersistence";
 import { defaultAppearance, normalizeAppearance } from "../lib/appearance";
 
 export const qualityDpr = {
@@ -36,6 +37,7 @@ export const usePreferencesStore = create<PreferencesState>()(
     }),
     {
       name: "focushaven-preferences",
+      storage: localPersistence("preferences"),
       merge: (persisted, current) => {
         const saved = persisted as Partial<Preferences> | undefined;
         return { ...current, ...saved, appearance: normalizeAppearance(saved?.appearance) };

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { localPersistence } from "./localPersistence";
 
 interface RoomState {
   wallColor: string;
@@ -50,6 +51,7 @@ export const useRoomStore = create<RoomState>()(
     }),
     {
       name: "focushaven-room",
+      storage: localPersistence("room"),
     }
   )
 );

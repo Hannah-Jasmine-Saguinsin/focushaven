@@ -27,15 +27,20 @@ export function useTimerEngine() {
   useEffect(() => {
     if (!running) return;
 
+    const reconcile = () => {
+      if (document.visibilityState === "visible") tick();
+    };
     tick();
-
-    const interval = window.setInterval(
-      tick,
-      250
-    );
+    const interval = window.setInterval(tick, 250);
+    window.addEventListener("focus", tick);
+    window.addEventListener("pageshow", tick);
+    document.addEventListener("visibilitychange", reconcile);
 
     return () => {
       window.clearInterval(interval);
+      window.removeEventListener("focus", tick);
+      window.removeEventListener("pageshow", tick);
+      document.removeEventListener("visibilitychange", reconcile);
     };
   }, [running, tick]);
 }

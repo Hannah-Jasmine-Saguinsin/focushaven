@@ -13,6 +13,7 @@ export function useAudioEngine() {
     masterVolume,
     muted,
     enabled,
+    setEnabled,
   } = useAudioStore();
 
   useEffect(() => {
@@ -27,7 +28,11 @@ export function useAudioEngine() {
     async function synchronize() {
       try {
         const ready = await audioEngine.initialize();
-        if (cancelled || !ready || !useAudioStore.getState().enabled) return;
+        if (cancelled || !useAudioStore.getState().enabled) return;
+        if (!ready) {
+          setEnabled(false, "Audio was interrupted. Select Enable audio to continue.");
+          return;
+        }
 
         audioEngine.setMasterVolume(
           muted ? 0 : masterVolume
@@ -43,11 +48,8 @@ export function useAudioEngine() {
             audioEngine.stop(type);
           }
         }
-      } catch (error) {
-        console.error(
-          "Audio initialization failed:",
-          error
-        );
+      } catch {
+        if (!cancelled) setEnabled(false, "Playback failed. Select Enable audio to try again.");
       }
     }
 
@@ -61,5 +63,6 @@ export function useAudioEngine() {
     masterVolume,
     muted,
     enabled,
+    setEnabled,
   ]);
 }

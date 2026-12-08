@@ -26,7 +26,7 @@ export default function RoomScene({ cameraCommand, plantPulse, onCameraChange, .
 
   return (
     <Canvas
-      shadows={shadows}
+      shadows={shadows ? "percentage" : false}
       orthographic
       dpr={qualityDpr[quality]}
       frameloop="demand"

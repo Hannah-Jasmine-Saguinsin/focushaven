@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { localPersistence } from "./localPersistence";
 
 import type {
   SoundType,
@@ -40,6 +41,7 @@ interface AudioState {
   masterVolume: number;
   muted: boolean;
   enabled: boolean;
+  playbackError: string | null;
 
   setVolume: (
     type: SoundType,
@@ -48,7 +50,7 @@ interface AudioState {
 
   setMasterVolume: (volume: number) => void;
   toggleMute: () => void;
-  setEnabled: (enabled: boolean) => void;
+  setEnabled: (enabled: boolean, playbackError?: string | null) => void;
 
   applyPreset: (
     preset: keyof typeof presets
@@ -68,6 +70,7 @@ export const useAudioStore = create<AudioState>()(
       masterVolume: 0.5,
       muted: false,
       enabled: false,
+      playbackError: null,
 
       setVolume: (type, volume) =>
         set((state) => ({
@@ -93,8 +96,8 @@ export const useAudioStore = create<AudioState>()(
           muted: !state.muted,
         })),
 
-      setEnabled: (enabled) =>
-        set({ enabled }),
+      setEnabled: (enabled, playbackError = null) =>
+        set({ enabled, playbackError }),
 
       applyPreset: (preset) =>
         set({
@@ -104,6 +107,16 @@ export const useAudioStore = create<AudioState>()(
 
     {
       name: "focushaven-audio",
+      storage: localPersistence("audio"),
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<AudioState> | undefined;
+        return {
+          ...current,
+          volumes: saved?.volumes ?? current.volumes,
+          masterVolume: saved?.masterVolume ?? current.masterVolume,
+          muted: saved?.muted ?? current.muted,
+        };
+      },
 
       partialize: (state) => ({
         volumes: state.volumes,

@@ -75,6 +75,7 @@
 .fh-setting-control {
   display: flex;
   flex-shrink: 0;
+  max-width: 100%;
   align-items: center;
   gap: var(--space-sm);
   font-size: var(--fh-caption);
@@ -137,7 +138,7 @@
 .fh-settings button:disabled { opacity: .55; cursor: not-allowed; }
 .fh-settings .fh-danger { background: var(--fh-danger-surface); border-color: var(--fh-danger-text); color: var(--fh-danger-text); }
 .fh-settings .fh-danger:hover:not(:disabled) { background: var(--fh-danger-hover); }
-.fh-quality { display: flex; gap: 2px; }
+.fh-quality { display: flex; flex-wrap: wrap; gap: 2px; }
 .fh-quality button { padding: 7px 9px; font-size: var(--fh-caption); }
 .fh-setting-note { margin-top: 14px; color: var(--fh-muted); font-size: var(--fh-caption); }
 .fh-settings-status:empty { margin: 0; }
@@ -152,12 +153,11 @@
   background: var(--fh-surface);
   color: var(--fh-text);
   box-shadow: 0 20px 60px #62483240;
-  scrollbar-width: none;
 }
 
 .fh-settings-dialog::backdrop { background: var(--fh-backdrop); }
 .fh-settings-dialog p { margin-block: var(--space-sm) var(--space-lg); font-size: var(--fh-control); }
-.fh-dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-sm); }
+.fh-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-sm); }
 
 @media (max-width: 650px) {
   .fh-settings-panel { grid-template-columns: minmax(0, 1fr); }

@@ -1,15 +1,15 @@
 :root {
   color-scheme: light;
-  --fh-page-title: clamp(30px, 3vw, 40px);
-  --fh-focus-title: clamp(28px, 2.7vw, 36px);
-  --fh-section-title: 24px;
-  --fh-card-title: 18px;
-  --fh-body: 15px;
-  --fh-control: 14px;
-  --fh-caption: 13px;
-  --fh-eyebrow: 11px;
-  --fh-stat: 36px;
-  --fh-brand: 28px;
+  --fh-page-title: clamp(1.875rem, 3vw, 2.5rem);
+  --fh-focus-title: clamp(1.75rem, 2.7vw, 2.25rem);
+  --fh-section-title: 1.5rem;
+  --fh-card-title: 1.125rem;
+  --fh-body: .9375rem;
+  --fh-control: .875rem;
+  --fh-caption: .8125rem;
+  --fh-eyebrow: .6875rem;
+  --fh-stat: 2.25rem;
+  --fh-brand: 1.75rem;
   --fh-radius: var(--radius-lg);
   --fh-content-width: 1280px;
   --fh-gutter: clamp(16px, 4vw, 64px);
@@ -62,15 +62,12 @@
 
 html {
   background: var(--fh-bg) fixed;
-  scrollbar-width: none;
 }
 
 :is(html, .fh-scroll, .notes-list, .note-content, .ins-chart-scroll, .task-editor,
-  .fh-settings-dialog, .floating-audio)::-webkit-scrollbar { display: none; }
-
-:is(.fh-scroll, .notes-list, .note-content, .ins-chart-scroll, .task-editor,
-  .fh-settings-dialog, .floating-audio) {
-  scrollbar-width: none;
+  .fh-settings .fh-settings-dialog, .floating-audio, .clock-customizer) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fh-control-border) 60%, transparent) transparent;
 }
 
 .fh-page {
@@ -128,5 +125,12 @@ html {
     height: 100%;
     min-height: 0;
     overflow-y: auto;
+  }
+}
+
+@media (pointer: coarse) {
+  :is(.mode-button, .audio-toggle, .audio-close, .audio-power, .fh-settings-button,
+    .fh-settings-nav button, .tasks-toolbar button, .notes-primary) {
+    min-height: 44px;
   }
 }
